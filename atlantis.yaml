@@ -1,0 +1,5 @@
+version: 3
+automerge: true
+parallel_plan: true
+parallel_apply: true
+projects:
