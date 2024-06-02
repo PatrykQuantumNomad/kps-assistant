@@ -5,7 +5,7 @@
  */
 
 locals {
-  namespace = data.terraform_remote_state.gke_man.outputs.kubert_observability_namespace
+  namespace = data.terraform_remote_state.gke_man.outputs.kubert_assistant_namespace
 
   ingress_annotations = <<EOF
 ingress:
@@ -29,7 +29,7 @@ ingress:
     - host: ${var.lobchat_url}
       paths:
         - path: /
-          type: Prefix
+          pathType: Prefix
   tls:
     - secretName: headlamp-general-tls
       hosts:
