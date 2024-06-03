@@ -1,31 +1,17 @@
 replicaCount: 1
 image:
-  repository: lobehub/lobe-chat
+  repository: "northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-docker-images/lobe-chat"
   pullPolicy: Always
-  tag: "v0.152.0"
+  tag: "k2"
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
-env: {}
 secret:
   enabled: false
 serviceAccount:
   create: true
   automount: true
-podAnnotations: {}
 podLabels: {}
-podSecurityContext:
-  runAsNonRoot: true
-  runAsUser: 1001
-  runAsGroup: 1001
-  fsGroup: 1001
-securityContext:
-  privileged: false
-  readOnlyRootFilesystem: true
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop:
-    - ALL
 service:
   type: ClusterIP
   port: 3210
@@ -42,3 +28,20 @@ volumeMounts: []
 nodeSelector: {}
 tolerations: []
 affinity: {}
+readinessProbe: {}
+  # httpGet:
+  #   path: /
+  #   port: http
+  #   scheme: HTTP
+  #   initialDelaySeconds: 30
+  #   periodSeconds: 10
+  #   successThreshold: 1
+  #   timeoutSeconds: 10
+livenessProbe: {}
+  # httpGet:
+  #   path: /
+  #   port: http
+  #   scheme: HTTP
+  # initialDelaySeconds: 60
+  # timeoutSeconds: 10
+  # failureThreshold: 10

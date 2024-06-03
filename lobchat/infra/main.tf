@@ -31,17 +31,43 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: headlamp-general-tls
+    - secretName: lobchat-general-tls
       hosts:
         - ${var.lobchat_url}
 EOF
 
+  env = <<EOF
+env:
+  - name: PLUGIN_SETTINGS
+    value: "search-engine:SERPAPI_API_KEY=36b1dacee6c8d0d6423d1d457682d55365b9f018"
+  - name: DEFAULT_AGENT_CONFIG
+    value: 'model=gpt-4o;tts.sttLocale=en-US;plugins=search-engine,lobe-image-designer;inputTemplate="Hello; I am a Kubert assistant;"'
+  - name: "KEYCLOAK_ISSUER"
+    value: "https://${data.terraform_remote_state.kc.outputs.keycloak_domain}/realms/${data.terraform_remote_state.kc_man.outputs.keycloak_ops_realm}"
+  - name: "NEXTAUTH_URL"
+    value: "https://${var.lobchat_url}/api/auth"
+  - name: "NEXT_AUTH_SECRET"
+    value: "${random_password.cookie_secret.result}"
+  - name: "NEXT_AUTH_SSO_PROVIDERS"
+    value: "keycloak"
+  - name: "NEXT_PUBLIC_DEVELOPER_DEBUG"
+    value: "1"
+EOF
+
+  annotations = <<EOF
+annotations:
+  "secret.reloader.stakater.com/reload": ${data.terraform_remote_state.es_man.outputs.lobchat_secret_name}
+EOF
 }
 
-# Deploy Headlamp
-resource "helm_release" "headlamp" {
-  repository = "https://darox.github.io/helm-charts/"
-  chart      = "lobe-chat"
+resource "random_password" "cookie_secret" {
+  length           = 32
+  override_special = "-_"
+}
+
+# Deploy Lobchat
+resource "helm_release" "lobchat" {
+  chart      = "${path.module}/chart"
   name       = var.chart_release_name
   version    = var.chart_version
   namespace  = local.namespace
@@ -49,7 +75,9 @@ resource "helm_release" "headlamp" {
   values = [
     "${file("values.yaml")}",
     yamlencode({resources=var.resources}),
-    local.ingress_annotations
+    local.ingress_annotations,
+    local.env,
+    local.annotations
   ]
 
   set {

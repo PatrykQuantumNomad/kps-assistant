@@ -27,15 +27,6 @@ data "terraform_remote_state" "gke_man" {
   }
 }
 
-# Retrieve Prom stack from TF state
-data "terraform_remote_state" "prom_stack" {
-  backend = "gcs"
-  config = {
-    bucket = var.data_prom_stack_bucket
-    prefix = var.data_prom_stack_bucket_prefix
-  }
-}
-
 # Retrieve external secrets management from TF state
 data "terraform_remote_state" "es_man" {
   backend = "gcs"
@@ -54,12 +45,12 @@ data "terraform_remote_state" "vault_config" {
   }
 }
 
-# Retrieve Database SSO config from TF state
-data "terraform_remote_state" "database_sso" {
+# Retrieve Vault from TF state
+data "terraform_remote_state" "vault" {
   backend = "gcs"
   config = {
-    bucket = var.data_database_sso_bucket
-    prefix = var.data_database_sso_bucket_prefix
+    bucket = var.data_vault_bucket
+    prefix = var.data_vault_bucket_prefix
   }
 }
 
@@ -78,5 +69,23 @@ data "terraform_remote_state" "certs" {
   config = {
     bucket = var.data_certs_bucket
     prefix = var.data_certs_bucket_prefix
+  }
+}
+
+#Retrieve Keycloak management from TF state
+data "terraform_remote_state" "kc_man" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_kc_man_bucket
+    prefix = var.data_kc_man_bucket_prefix
+  }
+}
+
+#Retrieve Keycloak from TF state
+data "terraform_remote_state" "kc" {
+  backend = "gcs"
+  config = {
+    bucket = var.data_kc_bucket
+    prefix = var.data_kc_bucket_prefix
   }
 }

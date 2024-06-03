@@ -47,13 +47,13 @@ variable "data_gke_man_bucket_prefix" {
   type        = string
 }
 
-variable "data_prom_stack_bucket" {
-  description = "TF state GCS bucket for Vault deployment."
+variable "data_kc_man_bucket" {
+  description = "TF state GCS bucket for Keycloak management"
   type        = string
 }
 
-variable "data_prom_stack_bucket_prefix" {
-  description = "Folder for the GCS bucket for Vault deployment."
+variable "data_kc_man_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak management"
   type        = string
 }
 
@@ -77,18 +77,18 @@ variable "data_vault_config_bucket_prefix" {
   type        = string
 }
 
-variable "data_database_sso_bucket" {
-  description = "TF state GCS bucket for Database SSO deployment."
-  type        = string
-}
-
-variable "data_database_sso_bucket_prefix" {
-  description = "Folder for the GCS bucket for Database SSO deployment."
-  type        = string
-}
-
 variable "data_ingress_bucket" {
   description = "The GCS bucket where the Ingress configuration is stored."
+  type        = string
+}
+
+variable "data_vault_bucket" {
+  description = "TF state GCS bucket for Vault deployment."
+  type        = string
+}
+
+variable "data_vault_bucket_prefix" {
+  description = "Folder for the GCS bucket for Vault deployment."
   type        = string
 }
 
@@ -104,6 +104,16 @@ variable "data_certs_bucket" {
 
 variable "data_certs_bucket_prefix" {
   description = "The GCS bucket prefix where the Certs configuration is stored."
+  type        = string
+}
+
+variable "data_kc_bucket" {
+  description = "TF state GCS bucket for Keycloak"
+  type        = string
+}
+
+variable "data_kc_bucket_prefix" {
+  description = "Folder for the GCS bucket for Keycloak"
   type        = string
 }
 

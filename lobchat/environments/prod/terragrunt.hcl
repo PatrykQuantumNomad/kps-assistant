@@ -44,10 +44,6 @@ inputs = {
   data_gke_man_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_gke_man_bucket_prefix = "gke/management/${local.environment}"
 
-  # Vault TF state config
-  data_prom_stack_bucket          = "tc-tekstack-kps-terraform-state-bucket"
-  data_prom_stack_bucket_prefix = "gke/observability/prometheus-stack/${local.environment}"
-
   # TF state for external secrets management
   data_es_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
   data_es_man_bucket_prefix = "gke/security/external_secrets/management/${local.environment}"
@@ -56,9 +52,9 @@ inputs = {
   data_vault_config_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_vault_config_bucket_prefix = "gke/security/vault/${local.environment}/config"
 
-  # SSO Database TF state config
-  data_database_sso_bucket        = "tc-tekstack-kps-terraform-state-bucket"
-  data_database_sso_bucket_prefix = "gke/security/postgresql/${local.environment}"
+  # Vault TF state config
+  data_vault_bucket        = "tc-tekstack-kps-terraform-state-bucket"
+  data_vault_bucket_prefix = "gke/security/vault/${local.environment}"
 
   # Ingress TF state config
   data_ingress_bucket        = "tc-tekstack-kps-terraform-state-bucket"
@@ -67,6 +63,14 @@ inputs = {
   # Certs TF state config
   data_certs_bucket        = "tc-tekstack-kps-terraform-state-bucket"
   data_certs_bucket_prefix = "gke/ingress/cert-manager/certs/${local.environment}"
+
+  # TF state for Keycloak management
+  data_kc_man_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_man_bucket_prefix = "gke/security/keycloak/management/${local.environment}/config"
+
+  # TF state for Keycloak
+  data_kc_bucket = "tc-tekstack-kps-terraform-state-bucket"
+  data_kc_bucket_prefix = "gke/security/keycloak/${local.environment}"
 
   chart_version = "0.1.45"
   chart_release_name = "lobchat"
