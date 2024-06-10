@@ -1,5 +1,8 @@
+const buildWithDocker = process.env.DOCKER === 'true';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: buildWithDocker ? 'standalone' : undefined,
   reactStrictMode: true,
   transpilePackages: ['@lobehub/ui'],
   async headers() {
