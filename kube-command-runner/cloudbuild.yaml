@@ -24,14 +24,20 @@ steps:
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'command-runner',
-      'oci://northamerica-northeast2-docker.pkg.dev/tcinc-dev/tc-tekstack-kps-na-ne2-helm/${_CHART}',
+      'oci://northamerica-northeast2-docker.pkg.dev/${PROJECT_ID}/${_HELM_REPO}/${_CHART}',
       '--version', '${_CHART_VERSION}',
       '--namespace', '${_NAMESPACE}',
       '--set', 'image.repository=${_IMAGE}',
       '--set', 'image.tag=${SHORT_SHA}',
+      '--set', 'ingress.enabled=true',
       '--set', 'ingress.className=${_INGRESS_CLASS_NAME}',
       '--set', 'ingress.url=${_INGRESS_URL}',
-      '--set', 'ingress.clusterIssuer=${_CLUSTER_ISSUER}'
+      '--set', 'ingress.clusterIssuer=${_CLUSTER_ISSUER}',
+      '--set', 'rbac.create=true',
+      '--set', 'rbac.create_cluster=true',
+      '--set', 'rbac.rules_cluster[0].apiGroups={"*"}',
+      '--set', 'rbac.rules_cluster[0].resources={"*"}',
+      '--set', 'rbac.rules_cluster[0].verbs={get,list}',
     ]
     env:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
@@ -41,7 +47,7 @@ substitutions:
   _INGRESS_URL: runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: fastapi-app
-  _CHART_VERSION: 1.0.1
+  _CHART_VERSION: 1.0.2
 images:
   - "${_IMAGE}:${SHORT_SHA}"
 options:
