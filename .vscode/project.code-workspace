@@ -1,0 +1,12 @@
+{
+    "folders": [
+      {
+        "name": "Command Runner",
+        "path": "../kube-command-runner/"
+      },
+      {
+        "name": "Lobechar Plugin: Command Runner",
+        "path": "../lobe-chat-plugin-command-runner/"
+      }
+    ]
+  }

@@ -1,6 +1,3 @@
-# vscode files
-*.code-workspace
-
 # Terraform/Terragrunt files
 .terraform
 terraform.tfstate

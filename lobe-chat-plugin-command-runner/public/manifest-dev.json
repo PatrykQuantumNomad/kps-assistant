@@ -1,0 +1,53 @@
+{
+  "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
+  "api": [
+    {
+      "url": "http://localhost:3400/api/kubectl",
+      "name": "executeKubectl",
+      "description": "Executes kubectl commands.",
+      "parameters": {
+        "properties": {
+          "command": {
+            "description": "Tools that executes Kubernetes kubectl commands.",
+            "type": "string"
+          }
+        },
+        "required": ["command"],
+        "type": "object"
+      }
+    },
+    {
+      "url": "http://localhost:3400/api/popeye",
+      "name": "executePopeye",
+      "description": "Executes popeye commands.",
+      "parameters": {
+        "properties": {
+          "command": {
+            "description": "Tool that executes Kubernetes popeye commands.",
+            "type": "string"
+          }
+        },
+        "required": ["command"],
+        "type": "object"
+      }
+    }
+  ],
+  "author": "Patryk Golabek",
+  "createdAt": "2024-06-04",
+  "gateway": "http://localhost:3400/api/gateway",
+  "homepage": "https://github.com/lobehub/chat-plugin-template",
+  "identifier": "kubert-kubectl",
+  "meta": {
+    "avatar": "🚀",
+    "tags": ["DevOps","Kubernetes"],
+    "title": "Kubert kubectl",
+    "description": "This is a Kubert plugin to execute kubectl and popeye commands."
+  },
+  "version": "1",
+  "type": "standalone",
+  "ui": {
+    "url": "http://localhost:3400",
+    "mode": "module",
+    "height": 400
+  }
+}

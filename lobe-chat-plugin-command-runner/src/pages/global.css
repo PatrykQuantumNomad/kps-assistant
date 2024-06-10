@@ -1,0 +1,10 @@
+html,
+body {
+  background: transparent !important;
+
+  /*
+    When using iframe embedding, if you still need to keep the transparent background in dark mode
+    you need to force the color-scheme to light
+  */
+  color-scheme: light !important;
+}
