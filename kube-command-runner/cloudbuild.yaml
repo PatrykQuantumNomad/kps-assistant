@@ -24,7 +24,7 @@ steps:
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'command-runner',
-      'oci://northamerica-northeast2-docker.pkg.dev/${PROJECT_ID}/${_HELM_REPO}/${_CHART}',
+      'oci://${_HELM_REPO}/${_CHART}',
       '--version', '${_CHART_VERSION}',
       '--namespace', '${_NAMESPACE}',
       '--set', 'image.repository=${_IMAGE}',
