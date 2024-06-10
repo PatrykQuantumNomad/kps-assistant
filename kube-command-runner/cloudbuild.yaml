@@ -34,10 +34,10 @@ steps:
       '--set', 'ingress.url=${_INGRESS_URL}', # URL for the ingress
       '--set', 'ingress.clusterIssuer=${_CLUSTER_ISSUER}', # LetsEncrypt cluster issuer for the ingress TLS certificates
       '--set', "automountServiceAccountToken=true", # Ensure the service account token is mounted automatically for Kubectl commands
-      '--set', 'rbac.create=false', # Enable creation of RBAC resources
+      '--set', 'rbac.create=true', # Enable creation of RBAC resources
       '--set', 'rbac.create_cluster=true', # Enable creation of cluster-wide RBAC resources
-      '--set', 'rbac.rules_cluster[0].apiGroups={"*"}', # Define RBAC rule: allow all API groups
-      '--set', 'rbac.rules_cluster[0].resources={"*"}', # Define RBAC rule: allow all resources
+      '--set', 'rbac.rules_cluster[0].apiGroups={*}', # Define RBAC rule: allow all API groups
+      '--set', 'rbac.rules_cluster[0].resources={*}', # Define RBAC rule: allow all resources
       '--set', 'rbac.rules_cluster[0].verbs={get,list}', # Define RBAC rule: allow get and list verbs
     ]
     env:
