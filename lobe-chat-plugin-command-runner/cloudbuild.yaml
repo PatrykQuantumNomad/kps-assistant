@@ -7,6 +7,7 @@ steps:
       '--tag', '${_IMAGE}:${SHORT_SHA}',
       '.'
     ]
+    dir: "lobe-chat-plugin-command-runner/"
 
   # Step 2: Push the Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
