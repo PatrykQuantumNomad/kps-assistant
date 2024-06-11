@@ -1,20 +1,4 @@
 steps:
-  - name: 'alpine'
-    id: ListFiles
-    entrypoint: 'sh'
-    args: ['-c', 'ls -l']
-    dir: "kube-command-runner/helm"
-  - name: 'alpine'
-    id: PrintWorkingDirectory
-    entrypoint: 'sh'
-    args: ['-c', 'pwd']
-    dir: "kube-command-runner/helm"
-  - name: 'sh'
-    id: MakeExecutable
-    entrypoint: 'bash'
-    args: ['-c', 'chmod +x replace_placeholders.sh']
-    dir: "kube-command-runner/helm"
-
   # Step 1: Perform substitutions in values.yaml
   - name: 'alpine'
     id: Substitute
