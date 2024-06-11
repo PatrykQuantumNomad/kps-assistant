@@ -8,8 +8,8 @@
 
 import { CommandType, RequestData } from '../../type';
 
-const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL?? 'http://localhost:3000/kubectl';
-const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE?? 'http://localhost:3000/popeye';
+const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL?? 'http://localhost:3000/command/kubectl';
+const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE?? 'http://localhost:3000/command/popeye';
 
 /**
  * @function fetchResult
