@@ -7,4 +7,4 @@ sed -i "s|\${_INGRESS_URL}|${_INGRESS_URL}|g" helm/values.yaml
 sed -i "s|\${_CLUSTER_ISSUER}|${_CLUSTER_ISSUER}|g" helm/values.yaml
 sed -i "s|\${_COMMAND_RUNNER_URL}|${_COMMAND_RUNNER_URL}|g" helm/values.yaml
 
-sed -i "s|\${_INGRESS_URL}|${_INGRESS_URL}|g" public/mainfest.json
+sed -i "s|\${_INGRESS_URL}|${_INGRESS_URL}|g" public/manifest.json
