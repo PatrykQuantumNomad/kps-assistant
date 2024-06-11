@@ -10,7 +10,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_URL=${_INGRESS_URL}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
-    dir: "lobe-chat-kube-command-runner/helm"
+    dir: "lobe-chat-plugin-command-runner/helm"
 
   # Step 2: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
@@ -20,7 +20,7 @@ steps:
       '--tag', '${_IMAGE}:${SHORT_SHA}',
       '.'
     ]
-    dir: "lobe-chat-kube-command-runner/"
+    dir: "lobe-chat-plugin-command-runner/"
 
   # Step 3: Push the Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
@@ -43,7 +43,7 @@ steps:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
       - 'USE_INTERNAL_IP=true'
-    dir: "lobe-chat-kube-command-runner/helm"
+    dir: "lobe-chat-plugin-command-runner/helm"
 substitutions:
   _INGRESS_URL: plugin-runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
