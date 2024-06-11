@@ -2,7 +2,8 @@ steps:
   # Step 1: Perform substitutions in values.yaml
   - name: 'bash'
     id: Substitute
-    args: ['./replace_placeholders.sh']
+    entrypoint: 'bash'
+    args: ['-c', './replace_placeholders.sh']
     env:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
