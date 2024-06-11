@@ -3,7 +3,7 @@ steps:
   - name: 'alpine'
     id: Substitute
     entrypoint: 'sh'
-    args: ['-c', './replace_placeholders.sh']
+    args: ['-c', './helm/replace_placeholders.sh']
     env:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
