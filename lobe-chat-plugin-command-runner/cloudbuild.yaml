@@ -11,7 +11,7 @@ steps:
       - '_INGRESS_URL=${_INGRESS_URL}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_COMMAND_RUNNER_URL=$_COMMAND_RUNNER_URL}'
-    dir: "lobe-chat-plugin-command-runner/helm"
+    dir: "lobe-chat-plugin-command-runner/"
 
   # Step 2: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
