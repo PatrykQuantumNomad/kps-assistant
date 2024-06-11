@@ -1,0 +1,38 @@
+image:
+  repository: ${_IMAGE}
+  tag: ${SHORT_SHA}
+ingress:
+  enabled: true
+  className: ${_INGRESS_CLASS_NAME}
+  url: ${_INGRESS_URL}
+  clusterIssuer: ${_CLUSTER_ISSUER}
+automountServiceAccountToken: false
+rbac:
+  create: true
+podSecurityContext:
+  enabled: true
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+containerSecurityContext:
+  enabled: true
+  privileged: false
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  capabilities:
+    drop:
+    - ALL
+containerPorts:
+  http: 3210
+resources:
+  limits:
+    cpu: "100m"
+    memory: 512Mi
+  requests:
+    cpu: "50m"
+    memory: 128Mi
+livenessProbe: {}
+readinessProbe: {}

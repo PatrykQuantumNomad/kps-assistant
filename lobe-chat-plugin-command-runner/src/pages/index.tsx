@@ -6,7 +6,7 @@ import { fetchPopeye } from '@/services/popeye';
 const Render = memo(() => {
   const [data, setData] = useState<string>();
   const [payload, setPayload] = useState<any>();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>();
 
   useEffect(() => {
     const fetchPayload = async () => {
@@ -17,7 +17,7 @@ const Render = memo(() => {
         } else {
           console.error('Invalid payload:', payload);
         }
-      } catch (err) {
+      } catch {
         setError('Failed to fetch payload.');
       }
     };
@@ -39,7 +39,7 @@ const Render = memo(() => {
           }
           setData(data);
           lobeChat.setPluginMessage(data);
-        } catch (err) {
+        } catch {
           setError('Failed to fetch data.');
         }
       };
