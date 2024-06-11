@@ -2,21 +2,24 @@
  * @file utils.ts
  * @description Utility functions for interacting with the kubectl microservice.
  * @version 1.0.0
- * @date 2024-06-04
+ * @date 2024-06-11
  * @copyright 2024 Translucent Computing Inc
  */
 
 import { CommandType, RequestData } from '../../type';
 
-const BASE_URL_KUBECTL = 'http://localhost:3000/kubectl';
-const BASE_URL_POPEYE = 'http://localhost:3000/popeye';
+const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL?? 'http://localhost:3000/kubectl';
+const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE?? 'http://localhost:3000/popeye';
 
 /**
  * @function fetchResult
  * @description Posts the kubectl command to a microservice and returns the execution results.
  *
+ * @param {CommandType} type - The type of command to be executed, either kubectl or popeye.
  * @param {RequestData} command - The command to be executed by the microservice.
  * @returns {Promise<string>} - A promise that resolves to the result of the command execution.
+ *
+ * @throws Will throw an error if the command type is unsupported, if the request fails, or if the response format is invalid.
  *
  * @example
  * const command: RequestData = { command: 'kubectl get pods' };
@@ -25,13 +28,26 @@ const BASE_URL_POPEYE = 'http://localhost:3000/popeye';
  */
 const fetchResult = async (type: CommandType ,command: RequestData): Promise<string> => {
 
-  let base_url = BASE_URL_KUBECTL;
+  let baseUrl: string;
 
-  if (type === CommandType.popeye) {
-    base_url= BASE_URL_POPEYE;
+  // Determine the appropriate base URL based on the command type
+  switch (type) {
+    case CommandType.popeye: {
+      baseUrl = BASE_URL_POPEYE;
+      break;
+    }
+    case CommandType.kubectl: {
+      baseUrl = BASE_URL_KUBECTL;
+      break;
+    }
+    default: {
+      // Throw an error if the command type is unsupported
+      throw new Error(`Unsupported command type: ${type}`);
+    }
   }
 
-  const res = await fetch(base_url, {
+  // Make the POST request to the microservice
+  const response = await fetch(baseUrl, {
     body: JSON.stringify(command),
     headers: {
       'Content-Type': 'application/json'
@@ -39,8 +55,19 @@ const fetchResult = async (type: CommandType ,command: RequestData): Promise<str
     method: 'POST',
   });
 
-  const data = await res.json();
-  return data["result"];
+  // Check if the request was successful
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+
+  // Parse the response JSON
+  const data = await response.json();
+  if (!data.result) {
+    throw new Error('Invalid response format: "result" property is missing');
+  }
+
+  // Return the result from the response
+  return data.result;
 };
 
 export default fetchResult;
