@@ -6,7 +6,7 @@ ingress:
   className: ${_INGRESS_CLASS_NAME}
   url: ${_INGRESS_URL}
   clusterIssuer: ${_CLUSTER_ISSUER}
-  extraAnnotations:    
+  extraAnnotations: |
     nginx.ingress.kubernetes.io/server-snippet: |
       location /metrics {        
         return 444;
