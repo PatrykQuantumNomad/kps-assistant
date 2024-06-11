@@ -8,7 +8,7 @@ ingress:
   clusterIssuer: ${_CLUSTER_ISSUER}
   extraAnnotations: |
     nginx.ingress.kubernetes.io/server-snippet: |
-      location /metrics {        
+      location /metrics {
         return 444;
       }
 automountServiceAccountToken: true
