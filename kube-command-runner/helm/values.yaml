@@ -1,0 +1,80 @@
+image:
+  repository: ${_IMAGE}
+  tag: ${SHORT_SHA}
+ingress:
+  enabled: true
+  className: ${_INGRESS_CLASS_NAME}
+  url: ${_INGRESS_URL}
+  clusterIssuer: ${_CLUSTER_ISSUER}
+  extraAnnotations:    
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location /metrics {        
+        return 444;
+      }
+automountServiceAccountToken: true
+rbac:
+  create: true
+  create_cluster: true
+  rules_cluster:
+    - apiGroups: ["*"]
+      resources: ["*"]
+      verbs: ["get", "list"]
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 10000
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: null
+  runAsUser: 10001
+  runAsNonRoot: true
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+containerPorts:
+  http: 3000
+extraEnvVars: 
+  - name: HOST
+    value: "0.0.0.0"
+  - name: LOG_LEVEL
+    value: "debug"
+  - name: LOG_PATH
+    value: "logging.json"
+resources:
+  limits:
+    cpu: "300m"
+    memory: 512Mi
+  requests:
+    cpu: "100m"
+    memory: 128Mi
+livenessProbe:
+  exec:
+    command:
+    - python3
+    - health_check.py
+  initialDelaySeconds: 5
+  periodSeconds: 30
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  exec:
+    command:
+    - python3
+    - health_check.py
+  initialDelaySeconds: 5
+  periodSeconds: 30
+  timeoutSeconds: 3
+  failureThreshold: 3
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    port: http
+    path: /metrics
+    labels:
+      "${_PROM_LABEL_KEY}": "${_PROM_LABEL_VALUE}"
