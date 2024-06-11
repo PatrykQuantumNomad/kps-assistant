@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 sed -i "s|\${_IMAGE}|${_IMAGE}|g" values.yaml
 sed -i "s|\${SHORT_SHA}|${SHORT_SHA}|g" values.yaml
