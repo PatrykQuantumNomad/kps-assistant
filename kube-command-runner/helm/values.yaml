@@ -1,10 +1,10 @@
 image:
-  repository: ${_IMAGE}
-  tag: ${SHORT_SHA}
+  repository: "${_IMAGE}"
+  tag: "${SHORT_SHA}"
 ingress:
   enabled: true
   className: ${_INGRESS_CLASS_NAME}
-  url: ${_INGRESS_URL}
+  hostname: ${_INGRESS_HOSTNAME}
   clusterIssuer: ${_CLUSTER_ISSUER}
   extraAnnotations: |
     nginx.ingress.kubernetes.io/server-snippet: |
