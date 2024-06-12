@@ -11,7 +11,7 @@ steps:
         bun run build   
     
   # Step 2: Perform substitutions in values.yaml
-  - name: 'ddev/ddev-utilities:latest'
+  - name: 'linuxserver/yq'
     id: Substitute
     entrypoint: "/bin/sh"
     args: ['-c', './helm/replace_placeholders.sh']
