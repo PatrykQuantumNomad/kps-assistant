@@ -1,9 +1,0 @@
-version: 3
-automerge: true
-parallel_plan: true
-parallel_apply: true
-projects:
-- name: lobchat-prod
-  dir: lobchat/environments/prod
-  autoplan:
-    when_modified: ["*.hcl", "../*.hcl", "../../infra/*.tf","../../infra/*.yaml"]
