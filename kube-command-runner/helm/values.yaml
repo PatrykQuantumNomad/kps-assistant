@@ -36,8 +36,7 @@ containerSecurityContext:
     drop: ["ALL"]
   seccompProfile:
     type: "RuntimeDefault"
-containerPorts:
-  http: 3000
+containerPortHttp: 3000
 extraEnvVars: 
   - name: HOST
     value: "0.0.0.0"
