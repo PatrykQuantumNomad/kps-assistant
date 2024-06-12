@@ -1,19 +1,21 @@
+import { readJSONSync } from 'fs-extra';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { indexCnPath, indexPath, publicDir, readmeCnPath, readmePath } from './const';
-import { readJSON, updateAwesomeReadme } from './utils';
+import { updateAwesomeReadme } from './utils';
 
-const updateAwesome = (filePath: string, md: string, plugins, locale?: string) => {
-  const data: string[] = [];
+const updateAwesome = (filePath: string, md: string, agents, locale?: string) => {
+  const data = [];
 
-  plugins.forEach(({ identifier, author, createdAt, homepage, meta }, i) => {
-    const pluginConfigPath = resolve(
+  agents.forEach(({ identifier, author, createAt, homepage }, i) => {
+    const agentConfigPath = resolve(
       publicDir,
       [identifier, locale, 'json'].filter(Boolean).join('.'),
     );
+    const { config, meta } = readJSONSync(agentConfigPath);
     const header = `### ${meta.title}`;
-    const subHeader = `<sup>By **[@${author}](${homepage})** on **${createdAt}**</sup>`;
+    const subHeader = `<sup>By **[@${author}](${homepage})** on **${createAt}**</sup>`;
     const desc = [
       `${meta.description}`,
       `${meta.tags
@@ -21,8 +23,8 @@ const updateAwesome = (filePath: string, md: string, plugins, locale?: string) =
         .map((tag) => `\`${tag}\``)
         .join(' ')}`,
     ].join('\n\n');
-
-    const body: string = [
+    const content = ['```md', config.systemRole.replaceAll('```', '\\```'), '```'].join('\n');
+    const body = [
       i !== 0 ? '---' : false,
       header,
       subHeader,
@@ -42,10 +44,10 @@ const updateAwesome = (filePath: string, md: string, plugins, locale?: string) =
 const runUpdateAwesome = () => {
   const readmeCn = readFileSync(readmeCnPath, 'utf-8');
   const readme = readFileSync(readmePath, 'utf-8');
-  const index = readJSON(indexPath);
-  const indexCn = readJSON(indexCnPath);
-  updateAwesome(readmePath, readme, index.plugins);
-  updateAwesome(readmeCnPath, readmeCn, indexCn.plugins, 'zh-CN');
+  const index = readJSONSync(indexPath);
+  const indexCn = readJSONSync(indexCnPath);
+  updateAwesome(readmePath, readme, index.agents);
+  updateAwesome(readmeCnPath, readmeCn, indexCn.agents, 'zh-CN');
 };
 
 runUpdateAwesome();
