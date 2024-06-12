@@ -7,6 +7,7 @@ sed -i "s|\${_CLUSTER_ISSUER}|${_CLUSTER_ISSUER}|g" helm/values.yaml
 
 ls -l
 ls -l public/
+cat public/index.json
 
 # Read the index.json file and escape it properly
 INDEX_JSON=$(jq -Rs . < public/index.json)
