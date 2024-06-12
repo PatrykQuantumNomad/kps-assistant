@@ -1,16 +1,13 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'oven/bun:alpine'
-    id: BunInstall
-    entrypoint: "/bin/sh"
-    args: ['-c', 'ls -l ../../../']
-    dir: "lobe-chat-plugin-repo/"
+  - name: 'cgr.dev/chainguard/bun'
+    id: BunInstall    
+    args: ['install','--cwd /workspace/lobe-chat-plugin-repo']
 
   # Step 2: Generate index.json
-  - name: 'oven/bun:alpine'
+  - name: 'cgr.dev/chainguard/bun'
     id: GenerateIndexJson
-    args: ["run", "awesome"]
-    dir: "lobe-chat-plugin-repo/"
+    args: ["run", "awesome", '--cwd /workspace/lobe-chat-plugin-repo']
 
   # Step 3: Perform substitutions in values.yaml
   - name: 'esolang/jq'
