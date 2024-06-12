@@ -1,0 +1,119 @@
+image:
+  repository: "nginx"
+  tag: "1.27.0-alpine3.19-slim"
+ingress:
+  enabled: true
+  className: ${_INGRESS_CLASS_NAME}
+  hostname: ${_INGRESS_HOSTNAME}
+  clusterIssuer: ${_CLUSTER_ISSUER}
+automountServiceAccountToken: false
+podSecurityContext:
+  enabled: true
+  runAsUser: 101  # Existing nginx user
+  runAsGroup: 101  # Existing nginx group
+  fsGroup: 101  # Group for shared volumes
+containerSecurityContext:
+  enabled: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+containerPorts:
+  http: 80
+resources:
+  limits:
+    cpu: "80m"
+    memory: "128Mi"
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 80
+  initialDelaySeconds: 5
+  periodSeconds: 10
+extraDeploy:
+  - |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ include "common.names.fullname" . }}-json
+      namespace: {{ include "common.names.namespace" . | quote }}
+      labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    data:
+      index.json: |
+        ${_INDEX_JSON}
+  - |-
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ include "common.names.fullname" . }}-conf
+      namespace: {{ include "common.names.namespace" . | quote }}
+      labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    data:
+      nginx.conf: |
+        worker_processes  auto;
+
+        events {
+            worker_connections  1024;
+        }
+
+        http {
+            include       mime.types;
+            default_type  application/octet-stream;
+
+            sendfile        on;
+            keepalive_timeout  65;
+            gzip             on;
+            gzip_types       text/plain application/xml application/json text/css application/javascript;
+            gzip_min_length  256;
+
+            log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+                              '$status $body_bytes_sent "$http_referer" '
+                              '"$http_user_agent" "$http_x_forwarded_for"'
+
+            access_log /dev/stdout main;
+            error_log /dev/stderr warn;
+
+            server {
+                listen       80;
+                server_name  localhost;
+
+                root   /usr/share/nginx/html;
+
+                location /healthz {
+                    access_log off;
+                    return 200 'OK';
+                }
+
+                location /ready {
+                    access_log off;
+                    return 200 'OK';
+                }
+
+                location /index.json {            
+                    try_files $uri =404;
+                }
+
+                error_page 500 502 503 504 /50x.html;
+                location = /50x.html {
+                    root /usr/share/nginx/html;
+                }
+
+                # Security headers
+                add_header X-Content-Type-Options nosniff;
+                add_header X-Frame-Options SAMEORIGIN;
+                add_header X-XSS-Protection "1; mode=block";
+                add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+                add_header Content-Security-Policy "default-src 'self';";
+            }
+        }
