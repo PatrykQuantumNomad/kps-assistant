@@ -1,12 +1,12 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'chainguard/bun'
+  - name: 'cgr.dev/chainguard/bun:latest'
     id: BunInstall
     args: ['install']
     dir: "lobe-chat-plugin-repo/"
 
   # Step 2: Generate index.json
-  - name: 'node:16-alpine'
+  - name: 'cgr.dev/chainguard/bun:latest'
     id: GenerateIndexJson
     args: ["run", "awesome"]
     dir: "lobe-chat-plugin-repo/"
