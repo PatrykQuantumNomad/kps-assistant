@@ -2,7 +2,8 @@ steps:
   # Step 1: Install dependencies using bun
   - name: 'oven/bun:alpine'
     id: BunInstall
-    args: ['install']
+    entrypoint: "/bin/sh"
+    args: ['-c', 'ls -l ../../../']
     dir: "lobe-chat-plugin-repo/"
 
   # Step 2: Generate index.json
