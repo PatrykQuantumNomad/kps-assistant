@@ -48,7 +48,11 @@ extraVolumeMounts: |-
   - name: conf-file
     mountPath: /etc/nginx/nginx.conf
     subPath: nginx.conf
-extraVolumes: |-  
+  - name: cache-volume
+    mountPath: /var/cache/nginx
+extraVolumes: |-
+  - name: cache-volume
+    emptyDir: {}
   - name: json-file
     configMap:
       name: {{ include "common.names.fullname" . }}-json
@@ -97,6 +101,12 @@ extraDeploy:
 
             access_log /dev/stdout main;
             error_log /dev/stderr warn;
+
+            client_body_temp_path /var/cache/nginx/client_temp;
+            proxy_temp_path /var/cache/nginx/proxy_temp;
+            fastcgi_temp_path /var/cache/nginx/fastcgi_temp;
+            uwsgi_temp_path /var/cache/nginx/uwsgi_temp;
+            scgi_temp_path /var/cache/nginx/scgi_temp;
 
             server {
                 listen       80;
