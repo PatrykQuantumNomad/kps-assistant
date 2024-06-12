@@ -8,7 +8,7 @@ steps:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
-      - '_INGRESS_URL=${_INGRESS_URL}'
+      - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_COMMAND_RUNNER_URL=$_COMMAND_RUNNER_URL}'
     dir: "lobe-chat-plugin-command-runner/"
@@ -50,7 +50,7 @@ substitutions:
   _COMMAND_RUNNER_URL: runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.5
+  _CHART_VERSION: 1.0.6
 images:
   - "${_IMAGE}:${SHORT_SHA}"
 options:

@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
   "api": [
     {
-      "url": "https://${_INGRESS_URL}/api/kubectl",
+      "url": "https://${_INGRESS_HOSTNAME}/api/kubectl",
       "name": "executeKubectl",
       "description": "Executes kubectl commands.",
       "parameters": {
@@ -17,7 +17,7 @@
       }
     },
     {
-      "url": "https://${_INGRESS_URL}/api/popeye",
+      "url": "https://${_INGRESS_HOSTNAME}/api/popeye",
       "name": "executePopeye",
       "description": "Executes popeye commands.",
       "parameters": {
@@ -34,7 +34,7 @@
   ],
   "author": "Patryk Golabek",
   "createdAt": "2024-06-04",
-  "gateway": "http://${_INGRESS_URL}/api/gateway",
+  "gateway": "http://${_INGRESS_HOSTNAME}/api/gateway",
   "homepage": "https://github.com/lobehub/chat-plugin-template",
   "identifier": "kubert-kubectl",
   "meta": {
@@ -46,7 +46,7 @@
   "version": "1",
   "type": "standalone",
   "ui": {
-    "url": "http://${_INGRESS_URL}",
+    "url": "http://${_INGRESS_HOSTNAME}",
     "mode": "module",
     "height": 400
   }
