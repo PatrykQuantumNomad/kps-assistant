@@ -1,12 +1,12 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'cgr.dev/chainguard/bun'
+  - name: 'imbios/bun-node'
     id: BunInstall        
     args: ['install']
     dir: "lobe-chat-plugin-repo"
 
   # Step 2: Generate index.json
-  - name: 'cgr.dev/chainguard/bun'
+  - name: 'imbios/bun-node'
     id: GenerateIndexJson
     args: ["run", "build"]
     dir: "lobe-chat-plugin-repo"
