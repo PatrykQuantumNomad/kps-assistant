@@ -6,20 +6,12 @@ steps:
     args: 
       - -c
       - |
-        cd /workspace/lobe-chat-plugin-repo
-        bun install
+        apk add --no-cache python3 make g++ && \
+        cd /workspace/lobe-chat-plugin-repo && \
+        bun install && \
+        bun run build   
     
-  # Step 2: Generate index.json
-  - name: 'imbios/bun-node:1.1.13-18-alpine'
-    id: GenerateIndexJson
-    entrypoint: "/bin/sh"
-    args: 
-      - -c
-      - |
-        cd /workspace/lobe-chat-plugin-repo
-        bun run build    
-
-  # Step 3: Perform substitutions in values.yaml
+  # Step 2: Perform substitutions in values.yaml
   - name: 'esolang/jq'
     id: Substitute
     args: ['-c', './helm/replace_placeholders.sh']
@@ -29,7 +21,7 @@ steps:
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
     dir: "lobe-chat-plugin-repo"
 
-  # Step 4: Install helm chart into GKE
+  # Step 3: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'command-runner',
