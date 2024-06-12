@@ -25,7 +25,7 @@ steps:
   # Step 3: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
-    args: ['upgrade', '--install', 'command-runner',
+    args: ['upgrade', '--install', 'lobechat-plugin-repo',
       'oci://${_HELM_REPO}/${_CHART}',
       '--version', '${_CHART_VERSION}',
       '--namespace', '${_NAMESPACE}',
