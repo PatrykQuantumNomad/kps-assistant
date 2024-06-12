@@ -25,8 +25,7 @@ containerSecurityContext:
   capabilities:
     drop:
     - ALL
-containerPorts:
-  http: 3210
+containerPortHttp: 3210
 resources:
   limits:
     cpu: "100m"
