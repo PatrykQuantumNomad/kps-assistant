@@ -81,6 +81,8 @@ extraDeploy:
       nginx.conf: |
         worker_processes  auto;
 
+        pid /tmp/nginx.pid;  # Set PID file to a writable directory
+
         events {
             worker_connections  1024;
         }
