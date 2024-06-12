@@ -1,32 +1,40 @@
 """
 Author: Patryk Golabek
 Company: Translucent Computing Inc.
-Copyright: 2023 Translucent Computing Inc.
+Copyright: 2024 Translucent Computing Inc.
 
 Description:
 Script used only by Docker and Kubernetes health check.
 """
 
+import logging
 import os
 import socket
 import sys
-import logging
+
 import requests
 from requests.adapters import HTTPAdapter
 from requests.exceptions import HTTPError, RequestException
 from urllib3.util.retry import Retry
 
 # Setup logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    stream=sys.stdout,  # Ensure logs are directed to stdout
+)
+
 
 def get_ip_address() -> str:
     """Get the IP address of the current machine."""
     hostname: str = socket.gethostname()
     return socket.gethostbyname(hostname)
 
+
 def create_health_check_url(ip_address: str, port: str, endpoint: str) -> str:
     """Create the health check URL."""
     return f"http://{ip_address}:{port}{endpoint}"
+
 
 def configure_session() -> requests.Session:
     """Configure the request session with retries."""
@@ -35,6 +43,7 @@ def configure_session() -> requests.Session:
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("http://", adapter)
     return session
+
 
 def check_health(session: requests.Session, url: str) -> bool:
     """Check the health of the service."""
@@ -47,18 +56,19 @@ def check_health(session: requests.Session, url: str) -> bool:
         )
         response.raise_for_status()
     except HTTPError as http_err:
-        logging.error(f"HTTP error occurred: {http_err}")
+        logging.error("HTTP error occurred: %s", http_err)
         return False
     except RequestException as err:
-        logging.error(f"Request error occurred: {err}")
+        logging.error("Request error occurred: %s", err)
         return False
     except Exception as err:
-        logging.error(f"An unexpected error occurred: {err}")
+        logging.error("An unexpected error occurred: %s", err)
         return False
     else:
         response_json = response.json()
         status = response_json.get("status")
         return status == "Healthy"
+
 
 def main():
     """Main function to run the health check."""
@@ -74,6 +84,7 @@ def main():
     else:
         logging.error("Health check failed.")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
