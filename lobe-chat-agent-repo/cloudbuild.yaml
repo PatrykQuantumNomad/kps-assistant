@@ -1,6 +1,6 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'imbios/bun-node:1.1.13-18-alpine'
+  - name: 'imbios/bun-node:1.1.13-18-debian'
     id: BunInstall
     entrypoint: "/bin/sh"
     args: 
