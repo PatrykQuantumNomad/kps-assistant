@@ -1,15 +1,15 @@
 steps:
   # Step 1: Install dependencies using bun
   - name: 'cgr.dev/chainguard/bun'
-    id: BunInstall    
-    entrypoint: "/bin/bash"
-    args: ['-c', 'ls -l ../../../workspace']
-    #args: ['install','--cwd /workspace/lobe-chat-plugin-repo']
+    id: BunInstall        
+    args: ['install']
+    dir: "lobe-chat-plugin-repo"
 
   # Step 2: Generate index.json
   - name: 'cgr.dev/chainguard/bun'
     id: GenerateIndexJson
-    args: ["run", "build", '--cwd /workspace/lobe-chat-plugin-repo']
+    args: ["run", "build"]
+    dir: "lobe-chat-plugin-repo"
 
   # Step 3: Perform substitutions in values.yaml
   - name: 'esolang/jq'
@@ -19,7 +19,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
-    dir: "lobe-chat-plugin-repo/"
+    dir: "lobe-chat-plugin-repo"
 
   # Step 4: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
