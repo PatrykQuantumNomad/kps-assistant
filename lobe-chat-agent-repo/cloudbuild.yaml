@@ -7,7 +7,7 @@ steps:
       - -c
       - |
         apk add --no-cache python3 make g++ && \
-        cd /workspace/lobe-chat-plugin-repo && \
+        cd /workspace/lobe-chat-agent-repo && \
         bun install && \
         bun run build   
     
@@ -20,7 +20,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
-    dir: "lobe-chat-plugin-repo"
+    dir: "lobe-chat-agent-repo"
 
   # Step 3: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
@@ -35,7 +35,7 @@ steps:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
       - 'USE_INTERNAL_IP=true'
-    dir: "lobe-chat-plugin-repo/helm"
+    dir: "lobe-chat-agent-repo/helm"
 substitutions:
   _INGRESS_HOSTNAME: lobechat-agents.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
