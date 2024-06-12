@@ -1,6 +1,6 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'imbios/bun-node:20-alpine'
+  - name: 'imbios/bun-node:1.1.13-18-alpine'
     id: BunInstall
     entrypoint: "/bin/sh"
     args: 
@@ -10,7 +10,7 @@ steps:
         bun install
     
   # Step 2: Generate index.json
-  - name: 'imbios/bun-node:20-alpine'
+  - name: 'imbios/bun-node:1.1.13-18-alpine'
     id: GenerateIndexJson
     entrypoint: "/bin/sh"
     args: 
