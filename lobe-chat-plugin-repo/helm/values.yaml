@@ -20,8 +20,10 @@ containerSecurityContext:
     - ALL
   readOnlyRootFilesystem: true
   runAsNonRoot: true
-containerPorts:
-  http: 8080
+containerPortHttp: 8080
+extraContainerPorts:
+  - name: health
+    port: 8081
 resources:
   limits:
     cpu: "80m"
@@ -32,13 +34,13 @@ resources:
 livenessProbe:
   httpGet:
     path: /healthz
-    port: 8080
+    port: 8081
   initialDelaySeconds: 10
   periodSeconds: 10
 readinessProbe:
   httpGet:
     path: /ready
-    port: 8080
+    port: 8081
   initialDelaySeconds: 5
   periodSeconds: 10
 extraVolumeMounts: |-  
@@ -111,10 +113,8 @@ extraDeploy:
             scgi_temp_path /var/cache/nginx/scgi_temp;
 
             server {
-                listen       8080;
+                listen       8081;
                 server_name  localhost;
-
-                root   /usr/share/nginx/html;
 
                 location /healthz {
                     access_log off;
@@ -124,6 +124,17 @@ extraDeploy:
                 location /ready {
                     access_log off;
                     return 200 'OK';
+                }
+            }
+
+            server {
+                listen       8080;
+                server_name  localhost;
+
+                root   /usr/share/nginx/html;
+
+                location / {
+                  return 403;
                 }
 
                 location /index.json {            
