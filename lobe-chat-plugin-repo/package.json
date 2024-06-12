@@ -11,7 +11,6 @@
   "license": "MIT",
   "author": "LobeHub <i@lobehub.com>",
   "scripts": {
-    "awesome": "bun scripts/build.ts && bun scripts/updateAwesome.ts",
     "build": "bun scripts/build.ts",
     "format": "bun scripts/format.ts",
     "lint": "eslint \"scripts/**/*.ts\" --fix",
