@@ -10,7 +10,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
-      - '_COMMAND_RUNNER_URL=$_COMMAND_RUNNER_URL}'
+      - '_COMMAND_RUNNER_HOSTNAME=$_COMMAND_RUNNER_HOSTNAME}'
     dir: "lobe-chat-plugin-command-runner/"
 
   # Step 2: Build the Docker image
@@ -46,8 +46,8 @@ steps:
       - 'USE_INTERNAL_IP=true'
     dir: "lobe-chat-plugin-command-runner/helm"
 substitutions:
-  _INGRESS_URL: plugin-runner.kubert.tekstackapps.com
-  _COMMAND_RUNNER_URL: runner.kubert.tekstackapps.com
+  _INGRESS_HOSTNAME: plugin-runner.kubert.tekstackapps.com
+  _COMMAND_RUNNER_HOSTNAME: runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.6

@@ -38,6 +38,6 @@ livenessProbe: {}
 readinessProbe: {}
 extraEnvVars:
   - name: BASE_URL_KUBECTL
-    value: "${_COMMAND_RUNNER_URL}/command/kubectl"
+    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
   - name: BASE_URL_POPEYE
-    value: "${_COMMAND_RUNNER_URL}/command/popeye"
+    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/popeye"
