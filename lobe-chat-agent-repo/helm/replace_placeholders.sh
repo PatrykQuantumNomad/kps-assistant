@@ -5,10 +5,8 @@ sed -i "s|\${_INGRESS_CLASS_NAME}|${_INGRESS_CLASS_NAME}|g" helm/values.yaml
 sed -i "s|\${_INGRESS_HOSTNAME}|${_INGRESS_HOSTNAME}|g" helm/values.yaml
 sed -i "s|\${_CLUSTER_ISSUER}|${_CLUSTER_ISSUER}|g" helm/values.yaml
 
-# Load the JSON content as a raw string
-echo "Reading raw JSON content from public/index.json"
-RAW_JSON=$(cat public/index.json | jq -Rs .)
+# Read the index.json file and escape it properly
+INDEX_JSON=$(cat public/index.json)
 
-# Use yq to replace the placeholder in values.yaml with the JSON content
-echo "Updating index.json"
-yq eval ".extraDeploy[0].data.\"index.json\" = $RAW_JSON" -i helm/values.yaml
+# Use the escaped JSON in the substitution
+sed -i "s|\${_INDEX_JSON}|$INDEX_JSON|g" helm/values.yaml
