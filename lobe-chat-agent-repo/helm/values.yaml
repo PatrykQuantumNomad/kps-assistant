@@ -41,6 +41,20 @@ readinessProbe:
     port: 80
   initialDelaySeconds: 5
   periodSeconds: 10
+extraVolumeMounts: |-  
+  - name: json-file
+    mountPath: /usr/share/nginx/html/index.json
+    subPath: index.json
+  - name: conf-file
+    mountPath: /etc/nginx/nginx.conf
+    subPath: nginx.conf
+extraVolumes: |-  
+  - name: json-file
+    configMap:
+      name: {{ include "common.names.fullname" . }}-json
+  - name: conf-file
+    configMap:
+      name: {{ include "common.names.fullname" . }}-conf
 extraDeploy:
   - |-
     apiVersion: v1
