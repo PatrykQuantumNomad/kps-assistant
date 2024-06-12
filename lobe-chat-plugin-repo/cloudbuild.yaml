@@ -1,15 +1,23 @@
 steps:
   # Step 1: Install dependencies using bun
-  - name: 'imbios/bun-node'
-    id: BunInstall        
-    args: ['install']
-    dir: "lobe-chat-plugin-repo"
-
+  - name: 'imbios/bun-node:20-alpine'
+    id: BunInstall
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cd /workspace/lobe-chat-plugin-repo
+        bun install
+    
   # Step 2: Generate index.json
-  - name: 'imbios/bun-node'
+  - name: 'imbios/bun-node:20-alpine'
     id: GenerateIndexJson
-    args: ["run", "build"]
-    dir: "lobe-chat-plugin-repo"
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cd /workspace/lobe-chat-plugin-repo
+        bun run build    
 
   # Step 3: Perform substitutions in values.yaml
   - name: 'esolang/jq'
