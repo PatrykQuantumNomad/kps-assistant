@@ -5,8 +5,11 @@ sed -i "s|\${_INGRESS_CLASS_NAME}|${_INGRESS_CLASS_NAME}|g" helm/values.yaml
 sed -i "s|\${_INGRESS_HOSTNAME}|${_INGRESS_HOSTNAME}|g" helm/values.yaml
 sed -i "s|\${_CLUSTER_ISSUER}|${_CLUSTER_ISSUER}|g" helm/values.yaml
 
-# Read the index.json file and escape it properly
-INDEX_JSON=$(jq -Rs . < public/index.json)
+# Read the raw JSON content
+INDEX_JSON=$(cat public/index.json | jq -c .)
+
+# Escape special characters for sed
+INDEX_JSON_ESCAPED=$(printf '%s\n' "$INDEX_JSON" | sed -e 's/[\/&]/\\&/g')
 
 # Use the escaped JSON in the substitution
-sed -i "s|\${_INDEX_JSON}|$INDEX_JSON|g" helm/values.yaml
+sed -i "s|\${_INDEX_JSON}|$INDEX_JSON_ESCAPED|g" helm/values.yaml
