@@ -14,6 +14,7 @@ steps:
   # Step 2: Perform substitutions in values.yaml
   - name: 'esolang/jq'
     id: Substitute
+    entrypoint: "/bin/sh"
     args: ['-c', './helm/replace_placeholders.sh']
     env:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
