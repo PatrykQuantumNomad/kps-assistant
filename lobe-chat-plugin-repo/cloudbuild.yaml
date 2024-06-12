@@ -11,7 +11,7 @@ steps:
         bun run build   
     
   # Step 2: Perform substitutions in values.yaml
-  - name: 'esolang/jq'
+  - name: 'ddev/ddev-utilities:latest'
     id: Substitute
     entrypoint: "/bin/sh"
     args: ['-c', './helm/replace_placeholders.sh']
