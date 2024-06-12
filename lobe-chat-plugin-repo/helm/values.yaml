@@ -21,7 +21,7 @@ containerSecurityContext:
   readOnlyRootFilesystem: true
   runAsNonRoot: true
 containerPorts:
-  http: 80
+  http: 8080
 resources:
   limits:
     cpu: "80m"
@@ -32,13 +32,13 @@ resources:
 livenessProbe:
   httpGet:
     path: /healthz
-    port: 80
+    port: 8080
   initialDelaySeconds: 10
   periodSeconds: 10
 readinessProbe:
   httpGet:
     path: /ready
-    port: 80
+    port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
 extraVolumeMounts: |-  
@@ -109,7 +109,7 @@ extraDeploy:
             scgi_temp_path /var/cache/nginx/scgi_temp;
 
             server {
-                listen       80;
+                listen       8080;
                 server_name  localhost;
 
                 root   /usr/share/nginx/html;
