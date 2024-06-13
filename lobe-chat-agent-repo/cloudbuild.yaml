@@ -16,12 +16,32 @@ steps:
     entrypoint: "/bin/sh"
     args: ['-c', './helm/replace_placeholders.sh']
     env:
+      - '_IMAGE=${_IMAGE}'
+      - 'SHORT_SHA=${SHORT_SHA}'
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
     dir: "lobe-chat-agent-repo"
 
-  # Step 3: Install helm chart into GKE
+  # Step 3: Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Build
+    args: [
+      'build',
+      '--tag', '${_IMAGE}:${SHORT_SHA}',
+      '.'
+    ]
+    dir: "obe-chat-agent-repo"
+
+  # Step 4: Push the Docker image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Push
+    args: [
+      'push',
+      '${_IMAGE}:${SHORT_SHA}'
+    ]
+
+  # Step 5: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'lobechat-agent-repo',
