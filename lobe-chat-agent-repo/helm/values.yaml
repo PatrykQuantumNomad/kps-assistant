@@ -43,6 +43,8 @@ readinessProbe:
     port: 8081
   initialDelaySeconds: 5
   periodSeconds: 10
+podAnnotations:
+  checksum/config: "${_CHECKSUM}"
 extraVolumeMounts: |-  
   - name: json-file
     mountPath: /usr/share/nginx/html/index.json
