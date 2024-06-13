@@ -31,7 +31,7 @@ steps:
       '--tag', '${_IMAGE}:${SHORT_SHA}',
       '.'
     ]
-    dir: "obe-chat-agent-repo"
+    dir: "lobe-chat-agent-repo"
 
   # Step 4: Push the Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
