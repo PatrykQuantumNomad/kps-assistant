@@ -7,17 +7,17 @@
  */
 
 import { lobeChat } from '@lobehub/chat-plugin-sdk/client';
-import { memo, useEffect, useState, useRef} from 'react';
+import { memo, useEffect, useState, useRef } from 'react';
 import { fetchKubectl } from '@/services/kubectl';
 import { fetchPopeye } from '@/services/popeye';
 
 // Render component is memoized to prevent unnecessary re-renders.
 const Render = memo(() => {
-  const [data, setData] = useState<string>();
+  const [data, setData] = useState<string | null>(null);
   const [payload, setPayload] = useState<any>();
-  const [error, setError] = useState<string | null>();
+  const [error, setError] = useState<string | null>(null);
+  const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const hasFetchedData = useRef(false); // Track if data has been fetched
-  const savedData = useRef<string>(); // Store fetched data
 
   // Fetch the plugin payload when the component mounts.
   useEffect(() => {
@@ -38,31 +38,31 @@ const Render = memo(() => {
 
   // Fetch data based on the payload when the payload state changes.
   useEffect(() => {
-    if (payload && !hasFetchedData.current) {
-      const fetchData = async () => {
-        try {
-          let data;
-          if (payload.name === 'executeKubectl') {
-            data = await fetchKubectl(payload.arguments);
-          } else if (payload.name === 'executePopeye') {
-            data = await fetchPopeye(payload.arguments);
-          } else {
-            throw new Error('Invalid payload name.');
+    if (payload) {
+      if (!hasFetchedData.current) {
+        const fetchData = async () => {
+          try {
+            let data;
+            if (payload.name === 'executeKubectl') {
+              data = await fetchKubectl(payload.arguments);
+            } else if (payload.name === 'executePopeye') {
+              data = await fetchPopeye(payload.arguments);
+            } else {
+              throw new Error('Invalid payload name.');
+            }
+            setData(data);
+            lobeChat.setPluginMessage(data);
+            hasFetchedData.current = true; // Mark as fetched
+          } catch {
+            setError('Failed to fetch data.');
           }
-          setData(data);
-          savedData.current = data; // Save fetched data
-          lobeChat.setPluginMessage(data);
-          hasFetchedData.current = true; // Mark as fetched
-        } catch {
-          setError('Failed to fetch data.');
-        }
-      };
-      fetchData();
-    } else if (hasFetchedData.current && savedData.current) {
-      setData(savedData.current); // Use saved data if already fetched
+        };
+        fetchData();
+      } else {
+        setRetryMessage('Data has already been fetched. Refreshing is not allowed.');
+      }
     }
   }, [payload]);
-
 
   return (
     <>
@@ -77,6 +77,8 @@ const Render = memo(() => {
       )}
       {/* Display an error message if an error occurs. */}
       {error && <div style={{ color: 'red' }}>{error}</div>}
+      {/* Display a retry message if an additional fetch attempt is made. */}
+      {retryMessage && <div style={{ color: 'orange' }}>{retryMessage}</div>}
     </>
   );
 });
