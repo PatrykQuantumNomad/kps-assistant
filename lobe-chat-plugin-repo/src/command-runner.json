@@ -1,0 +1,14 @@
+{
+  "author": "PatrykAtTC",
+  "createdAt": "2024-06-15",
+  "homepage": "https://mykubert.com",
+  "identifier": "kubert-kubectl",
+  "manifest": "https://plugin-runner.kubert.tekstackapps.com/manifest.json",
+  "meta": {
+    "avatar": "🤖",
+    "tags": ["Kubert", "commands"],
+    "title": "Kubert command runner.",
+    "description": "Execute commands in Kubernetes including kubectl command."
+  },
+  "schemaVersion": 1
+}
