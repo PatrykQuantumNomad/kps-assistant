@@ -17,6 +17,7 @@ const Render = memo(() => {
   const [payload, setPayload] = useState<any>();
   const [error, setError] = useState<string | null>();
   const hasFetchedData = useRef(false); // Track if data has been fetched
+  const savedData = useRef<string>(); // Store fetched data
 
   // Fetch the plugin payload when the component mounts.
   useEffect(() => {
@@ -37,10 +38,9 @@ const Render = memo(() => {
 
   // Fetch data based on the payload when the payload state changes.
   useEffect(() => {
-    if (payload  && !hasFetchedData.current) {
+    if (payload && !hasFetchedData.current) {
       const fetchData = async () => {
         try {
-          console.log(payload)
           let data;
           if (payload.name === 'executeKubectl') {
             data = await fetchKubectl(payload.arguments);
@@ -50,6 +50,7 @@ const Render = memo(() => {
             throw new Error('Invalid payload name.');
           }
           setData(data);
+          savedData.current = data; // Save fetched data
           lobeChat.setPluginMessage(data);
           hasFetchedData.current = true; // Mark as fetched
         } catch {
@@ -57,6 +58,8 @@ const Render = memo(() => {
         }
       };
       fetchData();
+    } else if (hasFetchedData.current && savedData.current) {
+      setData(savedData.current); // Use saved data if already fetched
     }
   }, [payload]);
 
