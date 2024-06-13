@@ -1,6 +1,7 @@
 {
     "author": "PatrykAtTC",
-    "createdAt":"2024-06-11",
+    "createAt":"2024-06-11",
+    "homepage": "https://mykubert.com",
     "schemaVersion": 1,
     "identifier": "kubert-kubectl",
     "config": {
@@ -9,7 +10,7 @@
         "plugins":[
             "kubert-kubectl"        
         ]
-    },       
+    },
     "meta":{
         "avatar":"👨‍💻",
         "backgroundColor":"#ffef5c",
