@@ -139,7 +139,7 @@ extraDeploy:
                   return 403;
                 }
                 
-                location /index.json {            
+                location ~ \.json$ {
                     try_files $uri =404;
                 }
 
