@@ -1,13 +1,24 @@
+/**
+ * @file index.tsx
+ * @description Main component for fetching and displaying data using the LobeHub chat plugin SDK.
+ * @version 1.0.0
+ * @date 2024-06-13
+ * @copyright 2024 Translucent Computing Inc
+ */
+
 import { lobeChat } from '@lobehub/chat-plugin-sdk/client';
-import { memo, useEffect, useState} from 'react';
+import { memo, useEffect, useState, useRef} from 'react';
 import { fetchKubectl } from '@/services/kubectl';
 import { fetchPopeye } from '@/services/popeye';
 
+// Render component is memoized to prevent unnecessary re-renders.
 const Render = memo(() => {
   const [data, setData] = useState<string>();
   const [payload, setPayload] = useState<any>();
   const [error, setError] = useState<string | null>();
+  const hasFetchedData = useRef(false); // Track if data has been fetched
 
+  // Fetch the plugin payload when the component mounts.
   useEffect(() => {
     const fetchPayload = async () => {
       try {
@@ -24,8 +35,9 @@ const Render = memo(() => {
     fetchPayload();
   }, []);
 
+  // Fetch data based on the payload when the payload state changes.
   useEffect(() => {
-    if (payload) {
+    if (payload  && !hasFetchedData.current) {
       const fetchData = async () => {
         try {
           console.log(payload)
@@ -39,6 +51,7 @@ const Render = memo(() => {
           }
           setData(data);
           lobeChat.setPluginMessage(data);
+          hasFetchedData.current = true; // Mark as fetched
         } catch {
           setError('Failed to fetch data.');
         }
@@ -51,12 +64,15 @@ const Render = memo(() => {
   return (
     <>
       {data ? (
+        // Display the fetched data.
         <pre style={{ background: '#F8F8F8', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
           {data}
         </pre>
       ) : (
+        // Display a loading message if data is not yet available.
         <div style={{ color: 'gray', fontStyle: 'italic' }}>Loading...</div>
       )}
+      {/* Display an error message if an error occurs. */}
       {error && <div style={{ color: 'red' }}>{error}</div>}
     </>
   );
