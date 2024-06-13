@@ -51,24 +51,8 @@ resources:
   requests:
     cpu: "100m"
     memory: 128Mi
-livenessProbe:
-  exec:
-    command:
-    - python3
-    - health_check.py
-  initialDelaySeconds: 5
-  periodSeconds: 30
-  timeoutSeconds: 3
-  failureThreshold: 3
-readinessProbe:
-  exec:
-    command:
-    - python3
-    - health_check.py
-  initialDelaySeconds: 5
-  periodSeconds: 30
-  timeoutSeconds: 3
-  failureThreshold: 3
+livenessProbe: {}
+readinessProbe: {}
 metrics:
   enabled: true
   serviceMonitor:
