@@ -10,7 +10,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
-      - '_COMMAND_RUNNER_HOSTNAME=$_COMMAND_RUNNER_HOSTNAME}'
+      - '_COMMAND_RUNNER_HOSTNAME=${_COMMAND_RUNNER_HOSTNAME}'
     dir: "lobe-chat-plugin-command-runner/"
 
   # Step 2: Build the Docker image
