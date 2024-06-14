@@ -1,4 +1,4 @@
-FROM node:20.14-bookworm-slim AS base
+FROM node:20.14-bookworm AS base
 
 ## Sharp dependencies, copy all the files for production
 FROM base AS sharp
