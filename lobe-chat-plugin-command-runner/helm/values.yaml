@@ -6,6 +6,9 @@ ingress:
   className: ${_INGRESS_CLASS_NAME}
   hostname: ${_INGRESS_HOSTNAME}
   clusterIssuer: ${_CLUSTER_ISSUER}
+  corsAllowedOrigins:
+    - "https://${_INGRESS_HOSTNAME}"
+    - "https://${_LOBECHAT_HOSTNAME}"
 automountServiceAccountToken: false
 rbac:
   create: true

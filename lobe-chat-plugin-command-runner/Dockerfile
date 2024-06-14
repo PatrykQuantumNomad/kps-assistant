@@ -1,4 +1,4 @@
-FROM node:20-slim AS base
+FROM node:20.14-bookworm-slim AS base
 
 ## Sharp dependencies, copy all the files for production
 FROM base AS sharp
@@ -34,7 +34,7 @@ ENV NODE_OPTIONS "--max-old-space-size=8192"
 RUN npm run build:docker
 
 ## Production image, copy all the files and run next
-FROM base AS runner
+FROM node:20.14-alpine3.20 AS runner
 WORKDIR /app
 
 ENV NODE_ENV production
