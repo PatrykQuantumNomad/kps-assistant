@@ -52,7 +52,7 @@ steps:
     dir: "kube-command-runner/helm"
 substitutions:
   _INGRESS_HOSTNAME: runner.kubert.tekstackapps.com
-  __PLUGIN_HOSTNAME: plugin-runner.kubert.tekstackapps.com
+  _PLUGIN_HOSTNAME: plugin-runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.8
