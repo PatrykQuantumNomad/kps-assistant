@@ -1,9 +1,89 @@
 #!/bin/sh
 
-sed -i "s|\${_IMAGE}|${_IMAGE}|g" values.yaml
-sed -i "s|\${SHORT_SHA}|${SHORT_SHA}|g" values.yaml
-sed -i "s|\${_INGRESS_CLASS_NAME}|${_INGRESS_CLASS_NAME}|g" values.yaml
-sed -i "s|\${_INGRESS_HOSTNAME}|${_INGRESS_HOSTNAME}|g" values.yaml
-sed -i "s|\${_CLUSTER_ISSUER}|${_CLUSTER_ISSUER}|g" values.yaml
-sed -i "s|\${_PROM_LABEL_KEY}|${_PROM_LABEL_KEY}|g" values.yaml
-sed -i "s|\${_PROM_LABEL_VALUE}|${_PROM_LABEL_VALUE}|g" values.yaml
+# Script to replace placeholders in Helm values.yaml file with actual values.
+# Supports testing without overwriting the main files.
+
+# Path to the Helm values.yaml file
+VALUES_YAML_PATH="values.yaml"
+
+# Create temporary files for testing
+TESTING=false
+if [ "$1" = "--test" ]; then
+  TESTING=true
+  shift # Remove the --test argument
+  cp "$VALUES_YAML_PATH" "${VALUES_YAML_PATH}.test"
+  VALUES_YAML_PATH="${VALUES_YAML_PATH}.test"
+  echo "Testing mode: Using temporary files ${VALUES_YAML_PATH}"
+fi
+
+# Function to replace placeholders in a file
+replace_placeholder() {
+  local file=$1
+  local placeholder=$2
+  local value=$3
+
+  # Detect OS and set sed command accordingly
+  if [ "$(uname)" = "Darwin" ]; then
+    sed -i '' "s|${placeholder}|${value}|g" "$file"
+  else
+    sed -i "s|${placeholder}|${value}|g" "$file"
+  fi
+}
+
+# Parse command-line arguments for replacement values
+while [ $# -gt 0 ]; do
+  case $1 in
+    --image)
+      _IMAGE=$2
+      shift 2
+      ;;
+    --sha)
+      SHORT_SHA=$2
+      shift 2
+      ;;
+    --ingress-class-name)
+      _INGRESS_CLASS_NAME=$2
+      shift 2
+      ;;
+    --ingress-hostname)
+      _INGRESS_HOSTNAME=$2
+      shift 2
+      ;;
+    --cluster-issuer)
+      _CLUSTER_ISSUER=$2
+      shift 2
+      ;;
+    --plugin-hostname)
+      _PLUGIN_HOSTNAME=$2
+      shift 2
+      ;;
+    --prom-label-key)
+      _PROM_LABEL_KEY=$2
+      shift 2
+      ;;
+    --prom-label-value)
+      _PROM_LABEL_VALUE=$2
+      shift 2
+      ;;
+    *)
+      echo "Unknown argument: $1"
+      exit 1
+      ;;
+  esac
+done
+
+# Replace placeholders in the values.yaml file
+replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
+replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
+replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_CLASS_NAME}" "$_INGRESS_CLASS_NAME"
+replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
+replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
+replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"
+replace_placeholder "$VALUES_YAML_PATH" "\${_PLUGIN_HOSTNAME}" "$_PLUGIN_HOSTNAME"
+
+# Clean up temporary files after testing
+if [ "$TESTING" = true ]; then
+  echo "Testing mode: Cleaning up temporary files"
+  rm "${VALUES_YAML_PATH}"
+fi

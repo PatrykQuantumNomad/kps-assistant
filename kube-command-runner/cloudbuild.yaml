@@ -12,6 +12,7 @@ steps:
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
       - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
+      - '_PLUGIN_HOSTNAME=${_PLUGIN_HOSTNAME}'
     dir: "kube-command-runner/helm"
 
   # Step 2: Build the Docker image
@@ -51,9 +52,10 @@ steps:
     dir: "kube-command-runner/helm"
 substitutions:
   _INGRESS_HOSTNAME: runner.kubert.tekstackapps.com
+  __PLUGIN_HOSTNAME: plugin-runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.7
+  _CHART_VERSION: 1.0.8
 images:
   - "${_IMAGE}:${SHORT_SHA}"
 options:

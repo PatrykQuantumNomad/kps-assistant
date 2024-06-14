@@ -6,6 +6,9 @@ ingress:
   className: ${_INGRESS_CLASS_NAME}
   hostname: ${_INGRESS_HOSTNAME}
   clusterIssuer: ${_CLUSTER_ISSUER}
+  corsAllowedOrigins:
+    - "https://${_INGRESS_HOSTNAME}"
+    - "https://${_PLUGIN_HOSTNAME}"
   extraAnnotations: |
     nginx.ingress.kubernetes.io/server-snippet: |
       location /metrics {
@@ -18,7 +21,7 @@ rbac:
   rules_cluster:
     - apiGroups: ["*"]
       resources: ["*"]
-      verbs: ["get", "list"]
+      verbs: ["get", "list", "create", "update", "patch", "delete"]
 podSecurityContext:
   enabled: true
   fsGroupChangePolicy: Always
