@@ -9,6 +9,9 @@ ingress:
   corsAllowedOrigins:
     - "https://${_INGRESS_HOSTNAME}"
     - "https://${_LOBECHAT_HOSTNAME}"
+  frameAncestors:
+    - 'self'
+    - "https://${_LOBECHAT_HOSTNAME}"
 automountServiceAccountToken: false
 rbac:
   create: true
