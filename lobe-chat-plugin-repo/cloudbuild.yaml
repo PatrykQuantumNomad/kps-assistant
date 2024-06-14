@@ -21,6 +21,7 @@ steps:
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
+      - '_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}'
     dir: "lobe-chat-plugin-repo"
 
   # Step 3: Build the Docker image
@@ -57,9 +58,10 @@ steps:
     dir: "lobe-chat-plugin-repo/helm"
 substitutions:
   _INGRESS_HOSTNAME: lobechat-plugins.kubert.tekstackapps.com
+  _LOBECHAT_HOSTNAME: lobechat.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.7
+  _CHART_VERSION: 1.0.8
 options:
   logging: CLOUD_LOGGING_ONLY
   pool:
