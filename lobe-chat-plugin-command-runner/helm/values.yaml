@@ -11,6 +11,8 @@ ingress:
     - "https://${_LOBECHAT_HOSTNAME}"
   corsAllowedHeaders:
     - "x-lobe-chat-auth"
+    - "x-lobe-plugin-settings"
+    - "x-lobe-trace"
     - "content-type"
   frameAncestors:
     - 'self'
