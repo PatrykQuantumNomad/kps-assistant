@@ -20,6 +20,8 @@ steps:
     args: [
       'build',
       '--tag', '${_IMAGE}:${SHORT_SHA}',
+      '--tag', '${_IMAGE}:latest',
+      '--cache-from', '${_IMAGE}:latest',
       '.'
     ]
     dir: "lobe-chat-plugin-command-runner/"

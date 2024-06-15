@@ -49,5 +49,6 @@
     "mode": "module",
     "height": 400,
     "width": 800
-  }
+  },
+  "type": "markdown"
 }
