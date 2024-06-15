@@ -35,7 +35,7 @@
   "author": "Patryk Golabek",
   "createdAt": "2024-06-04",
   "gateway": "https://${_INGRESS_HOSTNAME}/api/gateway",
-  "homepage": "https://github.com/lobehub/chat-plugin-template",
+  "homepage": "",
   "identifier": "kubert-kubectl",
   "meta": {
     "avatar": "🚀",
@@ -44,10 +44,10 @@
     "description": "This is a Kubert plugin to execute kubectl and popeye commands."
   },
   "version": "1",
-  "type": "standalone",
   "ui": {
     "url": "https://${_INGRESS_HOSTNAME}",
     "mode": "module",
-    "height": 400
+    "height": 400,
+    "width": 800
   }
 }

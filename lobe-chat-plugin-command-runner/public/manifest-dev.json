@@ -35,19 +35,19 @@
   "author": "Patryk Golabek",
   "createdAt": "2024-06-04",
   "gateway": "http://localhost:3400/api/gateway",
-  "homepage": "https://github.com/lobehub/chat-plugin-template",
-  "identifier": "kubert-kubectl",
+  "homepage": "",
+  "identifier": "kubert-kubectl-dev",
   "meta": {
     "avatar": "🚀",
     "tags": ["DevOps","Kubernetes"],
-    "title": "Kubert kubectl",
+    "title": "Kubert kubectl Dev",
     "description": "This is a Kubert plugin to execute kubectl and popeye commands."
   },
   "version": "1",
-  "type": "standalone",
   "ui": {
     "url": "http://localhost:3400",
     "mode": "module",
-    "height": 400
+    "height": 400,
+    "width": 800
   }
 }
