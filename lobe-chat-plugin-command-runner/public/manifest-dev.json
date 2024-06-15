@@ -34,7 +34,6 @@
   ],
   "author": "Patryk Golabek",
   "createdAt": "2024-06-04",
-  "gateway": "http://localhost:3400/api/gateway",
   "homepage": "",
   "identifier": "kubert-kubectl-dev",
   "meta": {

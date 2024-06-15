@@ -34,7 +34,6 @@
   ],
   "author": "Patryk Golabek",
   "createdAt": "2024-06-04",
-  "gateway": "https://${_INGRESS_HOSTNAME}/api/gateway",
   "homepage": "",
   "identifier": "kubert-kubectl",
   "meta": {
