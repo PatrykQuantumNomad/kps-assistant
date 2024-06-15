@@ -44,11 +44,5 @@
     "description": "This is a Kubert plugin to execute kubectl and popeye commands."
   },
   "version": "1",
-  "ui": {
-    "url": "https://${_INGRESS_HOSTNAME}",
-    "mode": "module",
-    "height": 400,
-    "width": 800
-  },
   "type": "markdown"
 }
