@@ -9,6 +9,9 @@ ingress:
   corsAllowedOrigins:
     - "https://${_INGRESS_HOSTNAME}"
     - "https://${_LOBECHAT_HOSTNAME}"
+  corsAllowedHeaders:
+    - "x-lobe-chat-auth"
+    - "content-type"
   frameAncestors:
     - 'self'
     - "https://${_LOBECHAT_HOSTNAME}"
