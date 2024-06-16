@@ -26,10 +26,10 @@ export const config = {
 };
 
 export default async (req: Request) => {
-  if (process.env.NODE_ENV === 'development') {
-    const { createGatewayOnEdgeRuntime } = await import('@lobehub/chat-plugins-gateway');
-    return createGatewayOnEdgeRuntime()(req);
-  }
+  // if (process.env.NODE_ENV === 'development') {
+  //   const { createGatewayOnEdgeRuntime } = await import('@lobehub/chat-plugins-gateway');
+  //   return createGatewayOnEdgeRuntime()(req);
+  // }
 
   try {
     // Parse the request payload
@@ -41,7 +41,8 @@ export default async (req: Request) => {
     if (!apiConfig) {
       return new Response('Invalid apiName', { status: 400 });
     }
-    const apiUrl = new URL(apiConfig.url, req.url).toString();
+
+    const apiUrl = apiConfig.url; // Use the full URL directly from the manifest
 
     // Make the API request
     const apiResponse = await fetch(apiUrl, {
