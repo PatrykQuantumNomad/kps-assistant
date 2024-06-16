@@ -57,7 +57,7 @@ const fetchResult = async (type: CommandType ,command: RequestData): Promise<str
 
   // Check if the request was successful
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
+    throw new Error(`Kubectl request failed with status ${response.status}`);
   }
 
   // Parse the response JSON

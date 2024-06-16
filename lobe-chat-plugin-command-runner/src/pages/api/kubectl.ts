@@ -3,39 +3,48 @@
  * @description Plugin API endpoint for handling kubectl commands. Posts the command to a microservice and returns the execution results.
  * @version 1.0.0
  * @date 2024-06-04
- * @copyright 2024 Translucent Computing Inc
+ * @copyright 2024
  */
 
 import {
-  PluginErrorType,
-  createErrorResponse,
+  PluginErrorType
 } from '@lobehub/chat-plugin-sdk';
 
-import runner from './utils';
+import { NextApiRequest, NextApiResponse } from 'next';
+
+import fetchResult from './utils';
 import { RequestData, CommandType } from '../../type';
 
+// Configuration for Next.js API route
 export const config = {
-  runtime: 'edge',
+  api: {
+    bodyParser: true, // Enable body parsing
+  },
 };
 
-export default async (req: Request) => {
-
+export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Only allow POST requests
   if (req.method !== 'POST') {
-    return createErrorResponse(PluginErrorType.MethodNotAllowed);
+    return res.status(PluginErrorType.MethodNotAllowed).send({ body: 'Only allow POST method', errorType: PluginErrorType.PluginGatewayError});
   }
 
   try {
     // Parse the request body as a RequestData object
-    const command = (await req.json()) as RequestData;
+    const command = req.body as RequestData;
 
     // Execute the command using the runner function
-    const result = await runner(CommandType.kubectl, command);
+    const result = await fetchResult(CommandType.kubectl, command);
 
     // Return the result as a response
-    return new Response(result);
+    res.status(200).setHeader('Content-Type', 'text/plain').send(result);
   } catch (error) {
-    // Handle any errors that occur during command execution
-    return createErrorResponse(PluginErrorType.PluginServerError, error as object);
+    // Narrow down the type of error to Error
+    if (error instanceof Error) {
+        // Now TypeScript knows error is an Error, so it's safe to access.message
+        res.status(PluginErrorType.InternalServerError).send({ body: error.message, errorType: PluginErrorType.PluginGatewayError });
+    } else {
+        // Handle cases where error is not an instance of Error
+        res.status(PluginErrorType.InternalServerError).send({ body: 'An unexpected error occurred', errorType: PluginErrorType.PluginGatewayError });
+    }
   }
 };

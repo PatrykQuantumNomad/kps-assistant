@@ -9,6 +9,12 @@
  * provided apiName. It supports development mode handling and robust error handling, including custom error responses.
  */
 
+import { NextApiRequest, NextApiResponse } from 'next';
+import {
+  PluginErrorType,
+  getPluginErrorStatus,
+} from '@lobehub/chat-plugin-sdk';
+
 // Custom error class for handling API errors
 class ApiError extends Error {
   status: number;
@@ -22,24 +28,38 @@ class ApiError extends Error {
 }
 
 export const config = {
-  runtime: 'edge',
+  api: {
+    bodyParser: true, // Enable body parsing
+  },
 };
 
-export default async (req: Request) => {
-  if (process.env.NODE_ENV === 'development') {
-    const { createGatewayOnEdgeRuntime } = await import('@lobehub/chat-plugins-gateway');
-    return createGatewayOnEdgeRuntime()(req);
+export default async (req: NextApiRequest, res: NextApiResponse) => {
+  // Handle preflight request
+  if (req.method === 'OPTIONS') {
+    // Set CORS headers
+    res.setHeader('Access-Control-Allow-Origin', '*'); // This would be set on the ingress
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Lobe-Chat-Auth, X-Lobe-Plugin-Settings,X-Lobe-Trace');
+
+    res.setHeader('Content-Length', '0').status(200).end();
+    return;
   }
 
   try {
+
+    // Only allow POST requests
+    if (req.method !== 'POST') {
+      return res.status(PluginErrorType.MethodNotAllowed).send({ body: '[gateway] only allow POST method', errorType: PluginErrorType.PluginGatewayError});
+    }
+
     // Parse the request payload
-    const { apiName, arguments: args, manifest } = await req.json();
+    const { apiName, arguments: args, manifest } = JSON.parse(req.body);
     const { command } = JSON.parse(args);
 
     // Determine the API endpoint based on apiName from the manifest
     const apiConfig = manifest.api.find((api: { name: string }) => api.name === apiName);
     if (!apiConfig) {
-      return new Response('Invalid apiName', { status: 400 });
+      res.status(getPluginErrorStatus(PluginErrorType.PluginManifestInvalid)).send({ body: 'Invalid apiName' });
     }
 
     const apiUrl = apiConfig.url; // Use the full URL directly from the manifest
@@ -70,19 +90,14 @@ export default async (req: Request) => {
     }
 
     // Return the API response with appropriate Content-Type header
-    return new Response(responseBody, {
-      headers: { 'Content-Type': contentType?? 'application/octet-stream' },
-      status: apiResponse.status
-    });
-
+    res.status(apiResponse.status).setHeader('Content-Type', contentType ?? 'application/octet-stream');
+    res.send(responseBody);
 
   } catch (error) {
     if (error instanceof ApiError) {
-      return new Response(JSON.stringify({ message: error.message, success: error.success }), {
-        headers: { 'Content-Type': 'application/json' },
-        status: error.status
-      });
+      res.status(error.status).send({ body: error.message, errorType: PluginErrorType.InternalServerError });
+    } else {
+      res.status(PluginErrorType.InternalServerError).send({ body: 'Internal Server Error', errorType: PluginErrorType.PluginGatewayError });
     }
-    return new Response('Internal Server Error', { status: 500 });
   }
 };
