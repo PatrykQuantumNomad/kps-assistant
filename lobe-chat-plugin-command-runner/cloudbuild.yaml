@@ -60,6 +60,7 @@ substitutions:
   _CHART_VERSION: 1.0.10
 images:
   - "${_IMAGE}:${SHORT_SHA}"
+  - "${_IMAGE}:latest"
 options:
   logging: CLOUD_LOGGING_ONLY
   pool:
