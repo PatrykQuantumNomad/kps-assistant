@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ..util.logger import AppLogger
+from .commands_processing_service import CommandProcessingService
 from .commands_service import CommandService
 
 
@@ -68,11 +69,22 @@ class Routes:
 
             AppLogger.info("Processing: %s", command.command)
 
-            if await CommandService.is_valid_command(command.command):
+            if await CommandProcessingService.is_valid_command(command.command):
                 AppLogger.info("Valid kubectl command in response: %s", command.command)
-                response_text: str = await CommandService.process_and_execute_command(
+
+                inspect_result = await CommandProcessingService.inspect_kubectl_command(
                     command.command
                 )
+                update_for_yaml = await CommandProcessingService.ensure_output_yaml(command.command)
+
+                response_text: str = await CommandService.process_and_execute_command(
+                    update_for_yaml
+                )
+
+                # Apply yaml_to_markdown conversion only if the command supports -o yaml
+                if inspect_result["supports_output_flag"]:
+                    response_text = await CommandProcessingService.yaml_to_markdown(response_text)
+
                 return JSONResponse(content={"result": response_text})
 
             AppLogger.error("Received invalid kubectl command. Skipping execution.")
@@ -92,7 +104,7 @@ class Routes:
 
             AppLogger.info("Processing: %s", command.command)
 
-            if await CommandService.is_valid_command(command.command):
+            if await CommandProcessingService.is_valid_command(command.command):
                 AppLogger.info("Processing: %s", command.command)
                 response_text: str = await CommandService.process_and_execute_command(
                     command.command

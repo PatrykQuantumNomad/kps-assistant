@@ -3,6 +3,7 @@
 # Copyright 2024 Translucent Computing Inc.
 
 # Default Configurations
+SHELL := /usr/bin/env bash
 IMAGE_NAME ?= runner-test
 IMAGE_TAG ?= latest
 BUILD_IMAGE = ${IMAGE_NAME}:${IMAGE_TAG}
@@ -31,3 +32,13 @@ build_image: ## Build the image
 clean: ## Remove Docker images
 	@echo "Cleaning up Docker images..."
 	docker rmi -f $(BUILD_IMAGE)
+
+# Start SSH Tunnel/Proxy
+.PHONY: start_proxy
+start_proxy: ## Start SSH Tunnel/Proxy
+	@./scripts/start_ssh_tunnel.sh
+
+# Stop SSH Tunnel/Proxy
+.PHONY: stop_proxy
+stop_proxy: ## Stop SSH Tunnel/Proxy
+	@./scripts/stop_ssh_tunnel.sh

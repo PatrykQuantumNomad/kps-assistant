@@ -1,5 +1,5 @@
 """
-Utils for processing terminal commands.
+Utils for executing terminal commands.
 
 This module defines a CommandService class that provides methods to execute terminal commands,
 validate kubectl and popeye commands, and handle command strings with markdown.
@@ -13,32 +13,15 @@ import asyncio
 import re
 import shlex
 import subprocess
-from typing import Dict, List, Tuple, Union
+from typing import List, Union
 
 from ..exception.custom_exceptions import CommandExecutionError
 from ..util.logger import AppLogger
+from .commands_processing_service import CommandProcessingService
 
 
 class CommandService:
-    """Utility class for processing terminal commands."""
-
-    _command_registry: Dict[str, Tuple[str, List[int]]] = {
-        "kubectl": (r"^kubectl\b", [0]),
-        "popeye": (r"^popeye\b", [0, 1]),
-    }
-
-    @classmethod
-    def register_command(
-        cls, command_name: str, regex_pattern: str, success_codes: List[int]
-    ) -> None:
-        """
-        Register a new command and its validation regex pattern.
-
-        Args:
-            command_name (str): The name of the command.
-            regex_pattern (str): The regex pattern to validate the command.
-        """
-        cls._command_registry[command_name] = (regex_pattern, success_codes)
+    """Utility class for executing terminal commands."""
 
     @staticmethod
     async def execute_command(command: Union[str, List[str]]) -> str:
@@ -209,58 +192,10 @@ class CommandService:
         for _, (
             regex_pattern,
             success_codes,
-        ) in CommandService._command_registry.items():
+        ) in CommandProcessingService.COMMAND_REGISTRY.items():
             if re.match(regex_pattern, command):
                 return success_codes
         return [0]  # Default to only treating 0 as success
-
-    @staticmethod
-    async def convert_command_to_list(command: str) -> List[str]:
-        """Convert a command string to a command list.
-
-        Args:
-            command (str): String command with possible markdown delimiters (```),
-                spaces and newlines.
-
-        Returns:
-            List[str]: A list where each item is a part of the command to be run.
-        """
-
-        # Clean the command string
-        command_str = await CommandService.remove_markdown(command)
-
-        return shlex.split(command_str)
-
-    @classmethod
-    async def is_valid_command(cls, command: str) -> bool:
-        """Check if a command is valid according to the registered commands.
-
-        Args:
-            command (str): The command string to check.
-
-        Returns:
-            bool: True if the command is valid, False otherwise.
-        """
-        command = await cls.remove_markdown(command)
-        for command_name, (regex_pattern, _) in cls._command_registry.items():
-            if re.match(regex_pattern, command):
-                command_list = await cls.convert_command_to_list(command)
-                if command_list and command_list[0] == command_name:
-                    return True
-        return False
-
-    @staticmethod
-    async def remove_markdown(command_string: str) -> str:
-        """Clean the command string.
-        Remove leading/trailing markdown delimiters (```), spaces and newlines.
-
-        Args:
-            command_string (str): The command string to clean.
-
-        Returns:
-            str: Cleaned command string.
-        """
-        return command_string.strip("` \n").strip()
 
     @staticmethod
     async def process_and_execute_command(content: str) -> str:
@@ -278,7 +213,7 @@ class CommandService:
             CommandExecutionError: If an error occurs during command execution.
         """
         # Convert the command content to a list
-        command = await CommandService.convert_command_to_list(content)
+        command = await CommandProcessingService.convert_command_to_list(content)
 
         # Execute the command and return the output
         return await CommandService.execute_command(command)
