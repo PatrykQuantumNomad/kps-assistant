@@ -108,6 +108,9 @@ class CommandProcessingService:
         "status.podIP",
         "status.podIPs",
         "status.startTime",
+        "automountServiceAccountToken",
+        "creationTimestamp",
+        "resourceVersion",
     }
 
     @classmethod
@@ -222,8 +225,9 @@ class CommandProcessingService:
         # Check if the command is allowed and if it supports the '-o yaml' flag
         result = await cls.inspect_kubectl_command(command)
         if result["is_allowed"] and result["supports_output_flag"]:
-            # Check if the command already has an output flag
-            if "-o" not in command:
+            # Split the command into parts to check for existing output flags
+            parts = shlex.split(command)
+            if "-o" not in parts and not any(part.startswith("--output=") for part in parts):
                 command += " -o yaml"
         return command
 
@@ -310,3 +314,16 @@ class CommandProcessingService:
         table_data = [[row.get(header, "") for header in headers] for row in rows]
         markdown_table = tabulate(table_data, headers, tablefmt="pipe")
         return markdown_table
+
+    @classmethod
+    async def describe_to_markdown(cls, describe_output: str) -> str:
+        """
+        Converts `kubectl describe` output to a Markdown code block.
+
+        Args:
+            describe_output (str): The output of `kubectl describe` command.
+
+        Returns:
+            str: The Markdown representation of the describe output wrapped in a code block.
+        """
+        return f"```\n{describe_output.strip()}\n```"

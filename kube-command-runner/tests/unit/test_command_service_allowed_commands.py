@@ -261,3 +261,46 @@ async def test_yaml_to_markdown_with_complex_yaml():
     # Since this is a complex structure, we will focus on the presence of specific fields and not the exact output here
     assert "metadata.name" in markdown_output
     assert "status.phase" in markdown_output
+
+
+@pytest.mark.asyncio
+async def test_describe_to_markdown_small():
+    describe_output = """
+Name:             loki-backend-0
+Namespace:        kubert-observability
+Priority:         0
+Service Account:  loki
+Node:             gke-tc-tekstack-kps--tc-tekstack-kps--04276be0-l7b4/10.150.0.40
+Start Time:       Sun, 16 Jun 2024 02:13:48 -0400
+Labels:           app.kubernetes.io/component=backend
+                  app.kubernetes.io/instance=loki
+                  app.kubernetes.io/name=loki
+                  app.kubernetes.io/part-of=memberlist
+                  controller-revision-hash=loki-backend-6ddd66b6db
+                  linkerd.io/control-plane-ns=kubert-security
+                  linkerd.io/proxy-statefulset=loki-backend
+                  linkerd.io/workload-ns=kubert-observability
+                  statefulset.kubernetes.io/pod-name=loki-backend-0
+    """
+
+    expected_markdown = """```
+Name:             loki-backend-0
+Namespace:        kubert-observability
+Priority:         0
+Service Account:  loki
+Node:             gke-tc-tekstack-kps--tc-tekstack-kps--04276be0-l7b4/10.150.0.40
+Start Time:       Sun, 16 Jun 2024 02:13:48 -0400
+Labels:           app.kubernetes.io/component=backend
+                  app.kubernetes.io/instance=loki
+                  app.kubernetes.io/name=loki
+                  app.kubernetes.io/part-of=memberlist
+                  controller-revision-hash=loki-backend-6ddd66b6db
+                  linkerd.io/control-plane-ns=kubert-security
+                  linkerd.io/proxy-statefulset=loki-backend
+                  linkerd.io/workload-ns=kubert-observability
+                  statefulset.kubernetes.io/pod-name=loki-backend-0
+```
+"""
+
+    markdown_output = await CommandProcessingService.describe_to_markdown(describe_output)
+    assert markdown_output == expected_markdown.strip()

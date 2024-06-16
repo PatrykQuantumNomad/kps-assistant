@@ -61,19 +61,17 @@ async def test_execute_kubectl_valid_command(command_service_mock):
     is_valid_command_mock.return_value = True
     inspect_kubectl_command_mock.return_value = {"supports_output_flag": True}
     ensure_output_yaml_mock.return_value = "kubectl get pods -o yaml"
-    process_and_execute_command_mock.return_value = 'apiVersion: v1\nitems:\n- kind: Namespace\n  metadata:\n    name: default\n    uid: d4f20db5-bb85-406f-bb28-bfa55cfd191a\n    creationTimestamp: "2024-01-24T14:06:28Z"\n    labels:\n      kubernetes.io/metadata.name: default\n  spec:\n    finalizers:\n    - kubernetes\n  status:\n    phase: Active\n'
+    process_and_execute_command_mock.return_value = '"mock": "test"'
 
     response = client.post("/command/kubectl", json={"command": "kubectl get pods"})
 
     assert response.status_code == 200
-    assert response.json() == {
-        "result": 'apiVersion | v1\nitems     | - kind: Namespace\n    metadata:\n        name: default\n        uid: d4f20db5-bb85-406f-bb28-bfa55cfd191a\n        creationTimestamp: "2024-01-24T14:06:28Z"\n        labels:\n            kubernetes.io/metadata.name: default\n    spec:\n        finalizers:\n        - kubernetes\n    status:\n        phase: Active\n'
-    }
+    assert response.json() == {"result": "| mock   |\n|:-------|\n| test   |"}
 
 
 def test_execute_kubectl_invalid_command(command_service_mock):
     """Test executing an invalid kubectl command."""
-    is_valid_command_mock, _ = command_service_mock
+    is_valid_command_mock, _, _, _ = command_service_mock
     is_valid_command_mock.return_value = False
 
     response = client.post("/command/kubectl", json={"command": "invalid command"})
@@ -82,9 +80,31 @@ def test_execute_kubectl_invalid_command(command_service_mock):
     assert response.json() == {"detail": "Invalid kubectl command."}
 
 
+@pytest.mark.asyncio
+async def test_execute_kubectl_command_without_yaml_support(command_service_mock):
+    """Test executing a valid kubectl command without -o yaml support."""
+    (
+        is_valid_command_mock,
+        inspect_kubectl_command_mock,
+        ensure_output_yaml_mock,
+        process_and_execute_command_mock,
+    ) = command_service_mock
+
+    # Setup mocks
+    is_valid_command_mock.return_value = True
+    inspect_kubectl_command_mock.return_value = {"supports_output_flag": False}
+    ensure_output_yaml_mock.return_value = "kubectl get nodes"
+    process_and_execute_command_mock.return_value = "node output"
+
+    response = client.post("/command/kubectl", json={"command": "kubectl get nodes"})
+
+    assert response.status_code == 200
+    assert response.json() == {"result": "node output"}
+
+
 def test_execute_popeye_valid_command(command_service_mock):
     """Test executing a valid popeye command."""
-    is_valid_command_mock, process_and_execute_command_mock = command_service_mock
+    is_valid_command_mock, _, _, process_and_execute_command_mock = command_service_mock
     is_valid_command_mock.return_value = True
     process_and_execute_command_mock.return_value = "popeye output"
 
@@ -96,7 +116,7 @@ def test_execute_popeye_valid_command(command_service_mock):
 
 def test_execute_popeye_invalid_command(command_service_mock):
     """Test executing an invalid popeye command."""
-    is_valid_command_mock, _ = command_service_mock
+    is_valid_command_mock, _, _, _ = command_service_mock
     is_valid_command_mock.return_value = False
 
     response = client.post("/command/popeye", json={"command": "invalid command"})

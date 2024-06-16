@@ -84,6 +84,12 @@ class Routes:
                 # Apply yaml_to_markdown conversion only if the command supports -o yaml
                 if inspect_result["supports_output_flag"]:
                     response_text = await CommandProcessingService.yaml_to_markdown(response_text)
+                else:
+                    # Apply describe_to_markdown conversion if it's a describe command
+                    if command.command.startswith("kubectl describe"):
+                        response_text = await CommandProcessingService.describe_to_markdown(
+                            response_text
+                        )
 
                 return JSONResponse(content={"result": response_text})
 
