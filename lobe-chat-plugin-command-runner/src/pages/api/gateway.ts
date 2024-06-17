@@ -46,6 +46,8 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   try {
+    // Log the incoming request
+    console.log(`Incoming ${req.method} request to ${req.url} with body:`, req.body);
 
     // Only allow POST requests
     if (req.method !== 'POST') {
