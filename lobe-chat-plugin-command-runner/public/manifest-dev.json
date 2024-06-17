@@ -33,7 +33,7 @@
     },
     {
       "url": "http://localhost:3400/api/cost",
-      "name": "executePopeye",
+      "name": "executeCost",
       "description": "Executes Kubernetes cost commands.",
       "parameters": {
         "properties": {

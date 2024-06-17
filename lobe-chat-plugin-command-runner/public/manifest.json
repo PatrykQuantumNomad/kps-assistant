@@ -32,8 +32,8 @@
       }
     },
     {
-      "url": "https://${_INGRESS_HOSTNAME}/api/cost",,
-      "name": "executePopeye",
+      "url": "https://${_INGRESS_HOSTNAME}/api/cost",
+      "name": "executeCost",
       "description": "Executes Kubernetes cost commands.",
       "parameters": {
         "properties": {
