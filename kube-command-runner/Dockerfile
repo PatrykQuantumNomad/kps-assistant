@@ -15,7 +15,7 @@ ENV APP=/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends tini=0.19.0-1 curl ca-certificates && \
+RUN apt-get update && apt-get install -y --no-install-recommends tini=0.19.0-1 curl ca-certificates git && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir $APP
 
@@ -40,6 +40,16 @@ RUN curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kub
 RUN curl -LO "https://github.com/derailed/popeye/releases/download/${POPEYE_VERSION}/popeye_Linux_${ARCH}.tar.gz" && \
     tar -xzf popeye_Linux_${ARCH}.tar.gz -C /usr/local/bin && \
     rm popeye_Linux_${ARCH}.tar.gz
+
+# Install Krew
+RUN set -x; \
+    cd "$(mktemp -d)" && \
+    OS="$(uname | tr '[:upper:]' '[:lower:]')" && \
+    KREW="krew-${OS}_${ARCH}" && \
+    curl -fsSLO "https://github.com/kubernetes-sigs/krew/releases/latest/download/${KREW}.tar.gz" && \
+    tar zxvf "${KREW}.tar.gz" && \
+    ./"$KREW" install krew && \
+    ./"$KREW" install cost
 
 # --- New Stage: Final Image ---
 
