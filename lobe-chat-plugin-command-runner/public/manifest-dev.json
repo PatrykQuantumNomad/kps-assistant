@@ -4,11 +4,11 @@
     {
       "url": "http://localhost:3400/api/kubectl",
       "name": "executeKubectl",
-      "description": "Executes kubectl commands.",
+      "description": "Executes Kubernetes kubectl commands.",
       "parameters": {
         "properties": {
           "command": {
-            "description": "Tools that executes Kubernetes kubectl commands.",
+            "description": "Kubectl command",
             "type": "string"
           }
         },
@@ -19,11 +19,26 @@
     {
       "url": "http://localhost:3400/api/popeye",
       "name": "executePopeye",
-      "description": "Executes popeye commands.",
+      "description": "Executes Kubernetes popeye commands.",
       "parameters": {
         "properties": {
           "command": {
-            "description": "Tool that executes Kubernetes popeye commands.",
+            "description": "popeye command",
+            "type": "string"
+          }
+        },
+        "required": ["command"],
+        "type": "object"
+      }
+    },
+    {
+      "url": "http://localhost:3400/api/cost",
+      "name": "executePopeye",
+      "description": "Executes Kubernetes cost commands.",
+      "parameters": {
+        "properties": {
+          "command": {
+            "description": "Cost command",
             "type": "string"
           }
         },
@@ -36,12 +51,12 @@
   "createdAt": "2024-06-04",
   "gateway": "http://localhost:3400/api/gateway",
   "homepage": "",
-  "identifier": "kubert-kubectl-dev",
+  "identifier": "kubert-command-runner",
   "meta": {
     "avatar": "🚀",
-    "tags": ["DevOps","Kubernetes"],
-    "title": "Kubert kubectl Dev",
-    "description": "This is a Kubert plugin to execute kubectl and popeye commands."
+    "tags": ["Kubert","DevOps","Kubernetes"],
+    "title": "Kubert Command Runner Dev",
+    "description": "This is a Kubert plugin to execute commands in kubernetes cluster."
   },
   "version": "1",
   "type": "markdown"

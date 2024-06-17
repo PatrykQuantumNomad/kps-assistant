@@ -53,7 +53,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     // Parse the request payload
-    const { apiName, arguments: args, manifest } = JSON.parse(req.body);
+    const { apiName, arguments: args, manifest } = req.body;
     const { command } = JSON.parse(args);
 
     // Determine the API endpoint based on apiName from the manifest
