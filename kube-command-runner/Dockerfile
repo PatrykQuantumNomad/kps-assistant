@@ -17,9 +17,9 @@ ENV APP=/app \
 
 RUN apt-get update && apt-get install -y --no-install-recommends tini=0.19.0-1 curl ca-certificates git && \
     rm -rf /var/lib/apt/lists/* && \
-    mkdir $APP
+    mkdir ${APP}
 
-WORKDIR $APP
+WORKDIR ${APP}
 
 # Copy and install the requirements file
 COPY requirements.txt .
@@ -48,8 +48,18 @@ RUN set -x; \
     KREW="krew-${OS}_${ARCH}" && \
     curl -fsSLO "https://github.com/kubernetes-sigs/krew/releases/latest/download/${KREW}.tar.gz" && \
     tar zxvf "${KREW}.tar.gz" && \
-    ./"$KREW" install krew && \
-    ./"$KREW" install cost
+    KREW_ROOT="/usr/local/krew" ./"$KREW" install krew
+
+# Add Krew to the PATH
+ENV PATH="/usr/local/krew/bin:$PATH"
+
+# Verify installations
+RUN kubectl version --client
+RUN popeye version
+RUN kubectl krew version
+
+# Install the cost plugin
+RUN kubectl krew update && kubectl krew install cost
 
 # --- New Stage: Final Image ---
 
@@ -71,7 +81,7 @@ ARG gid=10000
 ENV USER=${user}
 ENV HOME=/home/${user}
 ENV APP=${HOME}/app
-ENV PATH=${HOME}/.local/bin:$PATH:/usr/local/bin
+ENV PATH=${HOME}/.local/bin:$PATH:/usr/local/bin:/usr/local/krew/bin
 ENV PYTHONUSERBASE=${HOME}/.local
 ENV HOST=0.0.0.0
 ENV LOG_LEVEL=debug
@@ -91,6 +101,12 @@ COPY --from=builder /root/.local ${HOME}/.local
 # Copy kubectl and popeye from builder stage
 COPY --from=builder /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder /usr/local/bin/popeye /usr/local/bin/popeye
+COPY --from=builder /usr/local/krew /usr/local/krew
+
+# Verify installations in the final image
+RUN kubectl version --client
+RUN popeye version
+RUN kubectl krew version
 
 # Setup non-root user and app directory
 RUN groupadd -r ${group} -g ${gid} && \
