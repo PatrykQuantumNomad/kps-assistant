@@ -103,6 +103,9 @@ COPY --from=builder /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder /usr/local/bin/popeye /usr/local/bin/popeye
 COPY --from=builder /usr/local/krew /usr/local/krew
 
+# change own to docker user
+RUN chown -R ${uid}:${gid} /usr/local/krew
+
 # Verify installations in the final image
 RUN kubectl version --client
 RUN popeye version

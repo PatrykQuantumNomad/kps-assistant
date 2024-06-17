@@ -92,6 +92,9 @@ class CommandProcessingService:
         "spec.restartPolicy",
         "spec.schedulerName",
         "spec.serviceAccount",
+        "spec.audiences",
+        "spec.boundObjectRef",
+        "status.expirationTimestamp",
         "status.hostIP",
         "metadata.uid",
         "metadata.creationTimestamp",
@@ -236,7 +239,6 @@ class CommandProcessingService:
                 command += " --tail 50"
 
         return command
-
 
     @classmethod
     async def flatten_dict(
