@@ -58,9 +58,6 @@ RUN kubectl version --client
 RUN popeye version
 RUN kubectl krew version
 
-# Install the cost plugin
-RUN kubectl krew update && kubectl krew install cost
-
 # --- New Stage: Final Image ---
 
 FROM python:${PYTHON_VERSION}
@@ -78,10 +75,15 @@ ARG group=nonroot
 ARG uid=10001
 ARG gid=10000
 
+# Install git in the final stage
+RUN apt-get update && apt-get install -y --no-install-recommends git && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set environment variables
 ENV USER=${user}
 ENV HOME=/home/${user}
 ENV APP=${HOME}/app
-ENV PATH=${HOME}/.local/bin:$PATH:/usr/local/bin:/usr/local/krew/bin
+ENV PATH=${HOME}/.local/bin:/usr/local/bin:/usr/local/krew/bin:${HOME}/.krew/bin:$PATH
 ENV PYTHONUSERBASE=${HOME}/.local
 ENV HOST=0.0.0.0
 ENV LOG_LEVEL=debug
@@ -103,13 +105,17 @@ COPY --from=builder /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder /usr/local/bin/popeye /usr/local/bin/popeye
 COPY --from=builder /usr/local/krew /usr/local/krew
 
-# change own to docker user
-RUN chown -R ${uid}:${gid} /usr/local/krew
-
 # Verify installations in the final image
 RUN kubectl version --client
 RUN popeye version
 RUN kubectl krew version
+
+# Install the cost plugin
+RUN kubectl krew update && kubectl krew install cost
+
+# change own to docker user
+RUN chown -R ${uid}:${gid} /usr/local/krew
+RUN chown -R ${uid}:${gid} ${HOME}/.krew
 
 # Setup non-root user and app directory
 RUN groupadd -r ${group} -g ${gid} && \
