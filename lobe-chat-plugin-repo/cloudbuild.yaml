@@ -58,7 +58,7 @@ steps:
     dir: "lobe-chat-plugin-repo/helm"
 substitutions:
   _INGRESS_HOSTNAME: lobechat-plugins.kubert.tekstackapps.com
-  _LOBECHAT_HOSTNAME: lobechat.kubert.tekstackapps.com
+  _LOBECHAT_HOSTNAME: ai.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.8

@@ -10,6 +10,7 @@ import { CommandType, RequestData } from '../../type';
 
 const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL?? 'http://localhost:3000/command/kubectl';
 const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE?? 'http://localhost:3000/command/popeye';
+const BASE_URL_COST = process.env.BASE_URL_COST?? 'http://localhost:3000/command/cost';
 
 /**
  * @function fetchResult
@@ -38,6 +39,10 @@ const fetchResult = async (type: CommandType ,command: RequestData): Promise<str
     }
     case CommandType.kubectl: {
       baseUrl = BASE_URL_KUBECTL;
+      break;
+    }
+    case CommandType.cost: {
+      baseUrl = BASE_URL_COST;
       break;
     }
     default: {

@@ -32,5 +32,6 @@ export interface KubectlResults {
 
 export enum CommandType {
   kubectl,
-  popeye
+  popeye,
+  cost
 }

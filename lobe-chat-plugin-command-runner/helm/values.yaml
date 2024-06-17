@@ -51,3 +51,5 @@ extraEnvVars:
     value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
   - name: BASE_URL_POPEYE
     value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/popeye"
+  - name: BASE_URL_COST
+    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/cost"
