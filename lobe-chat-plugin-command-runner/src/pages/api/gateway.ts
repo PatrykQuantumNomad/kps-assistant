@@ -52,8 +52,12 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(PluginErrorType.MethodNotAllowed).send({ body: '[gateway] only allow POST method', errorType: PluginErrorType.PluginGatewayError});
     }
 
+
+    // Ensure the body is parsed correctly, whether it's a string or an object
+    const requestBody = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+
     // Parse the request payload
-    const { apiName, arguments: args, manifest } = req.body;
+    const { apiName, arguments: args, manifest } = requestBody;
     const { command } = JSON.parse(args);
 
     // Determine the API endpoint based on apiName from the manifest
