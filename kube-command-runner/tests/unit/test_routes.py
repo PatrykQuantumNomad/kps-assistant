@@ -37,14 +37,14 @@ def command_service_mock():
             new_callable=AsyncMock,
         ) as inspect_kubectl_command_mock:
             with patch(
-                "src.runner.services.commands_service.CommandProcessingService.ensure_output_yaml",
+                "src.runner.services.commands_service.CommandProcessingService.process_kubectl_command",
                 new_callable=AsyncMock,
-            ) as ensure_output_yaml_mock:
+            ) as process_kubectl_command_mock:
                 with patch(
                     "src.runner.services.commands_service.CommandService.process_and_execute_command",
                     new_callable=AsyncMock,
                 ) as process_and_execute_command_mock:
-                    yield is_valid_command_mock, inspect_kubectl_command_mock, ensure_output_yaml_mock, process_and_execute_command_mock
+                    yield is_valid_command_mock, inspect_kubectl_command_mock, process_kubectl_command_mock, process_and_execute_command_mock
 
 
 @pytest.mark.asyncio
@@ -86,20 +86,20 @@ async def test_execute_kubectl_command_without_yaml_support(command_service_mock
     (
         is_valid_command_mock,
         inspect_kubectl_command_mock,
-        ensure_output_yaml_mock,
+        process_kubectl_command_mock,
         process_and_execute_command_mock,
     ) = command_service_mock
 
     # Setup mocks
     is_valid_command_mock.return_value = True
     inspect_kubectl_command_mock.return_value = {"supports_output_flag": False}
-    ensure_output_yaml_mock.return_value = "kubectl get nodes"
+    process_kubectl_command_mock.return_value = "kubectl get nodes"
     process_and_execute_command_mock.return_value = "node output"
 
     response = client.post("/command/kubectl", json={"command": "kubectl get nodes"})
 
     assert response.status_code == 200
-    assert response.json() == {"result": "node output"}
+    assert response.json() == {"result": "```\nnode output\n```"}
 
 
 def test_execute_popeye_valid_command(command_service_mock):

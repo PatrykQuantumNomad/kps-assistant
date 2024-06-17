@@ -111,25 +111,25 @@ async def test_unregistered_command():
 
 
 @pytest.mark.asyncio
-async def test_ensure_output_yaml():
+async def test_process_kubectl_command():
     """
-    Test that the ensure_output_yaml method correctly adds the '-o yaml' flag if supported and not already present.
+    Test that the process_kubectl_command method correctly adds the '-o yaml' flag if supported and not already present.
     """
     command = "kubectl get pods"
-    modified_command = await CommandProcessingService.ensure_output_yaml(command)
+    modified_command = await CommandProcessingService.process_kubectl_command(command)
     assert modified_command == "kubectl get pods -o yaml"
 
     command = "kubectl describe node"
-    modified_command = await CommandProcessingService.ensure_output_yaml(command)
+    modified_command = await CommandProcessingService.process_kubectl_command(command)
     assert modified_command == "kubectl describe node"
 
     command = "kubectl get pods -o json"
-    modified_command = await CommandProcessingService.ensure_output_yaml(command)
+    modified_command = await CommandProcessingService.process_kubectl_command(command)
     assert modified_command == "kubectl get pods -o json"
 
     command = "kubectl logs mypod"
-    modified_command = await CommandProcessingService.ensure_output_yaml(command)
-    assert modified_command == "kubectl logs mypod"
+    modified_command = await CommandProcessingService.process_kubectl_command(command)
+    assert modified_command == "kubectl logs mypod --tail 50"
 
 
 @pytest.mark.asyncio
@@ -302,5 +302,5 @@ Labels:           app.kubernetes.io/component=backend
 ```
 """
 
-    markdown_output = await CommandProcessingService.describe_to_markdown(describe_output)
+    markdown_output = await CommandProcessingService.to_markdown(describe_output)
     assert markdown_output == expected_markdown.strip()

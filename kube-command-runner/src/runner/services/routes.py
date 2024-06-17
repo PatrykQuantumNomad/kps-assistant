@@ -69,28 +69,29 @@ class Routes:
 
             AppLogger.info("Processing: %s", command.command)
 
+            # Validate if the command is allowed
             if await CommandProcessingService.is_valid_command(command.command):
                 AppLogger.info("Valid kubectl command in response: %s", command.command)
 
+                # Inspect the kubectl command to determine if it supports the '-o yaml' flag
                 inspect_result = await CommandProcessingService.inspect_kubectl_command(
                     command.command
                 )
-                update_for_yaml = await CommandProcessingService.ensure_output_yaml(command.command)
 
-                response_text: str = await CommandService.process_and_execute_command(
-                    update_for_yaml
-                )
+                # Process the command to add necessary flags or modifications
+                updates = await CommandProcessingService.process_kubectl_command(command.command)
 
-                # Apply yaml_to_markdown conversion only if the command supports -o yaml
+                # Execute the processed command and get the response text
+                response_text: str = await CommandService.process_and_execute_command(updates)
+
+                # Convert the response to Markdown if the command supports the '-o yaml' flag
                 if inspect_result["supports_output_flag"]:
                     response_text = await CommandProcessingService.yaml_to_markdown(response_text)
                 else:
-                    # Apply describe_to_markdown conversion if it's a describe command
-                    if command.command.startswith("kubectl describe"):
-                        response_text = await CommandProcessingService.describe_to_markdown(
-                            response_text
-                        )
+                    # Convert the response to Markdown for other commands
+                    response_text = await CommandProcessingService.to_markdown(response_text)
 
+                # Return the response in JSON format
                 return JSONResponse(content={"result": response_text})
 
             AppLogger.error("Received invalid kubectl command. Skipping execution.")

@@ -212,15 +212,15 @@ class CommandProcessingService:
         return command_string.strip("` \n").strip()
 
     @classmethod
-    async def ensure_output_yaml(cls, command: str) -> str:
+    async def process_kubectl_command(cls, command: str) -> str:
         """
-        Ensures that the command includes the '-o yaml' flag if it supports it and doesn't already have an output format specified.
+        Processes the kubectl command by adding necessary flags based on the command type.
 
         Args:
             command (str): The kubectl command string to check and modify if necessary.
 
         Returns:
-            str: The modified command string with the '-o yaml' flag added if applicable.
+            str: The modified command string with additional flags added if applicable.
         """
         # Check if the command is allowed and if it supports the '-o yaml' flag
         result = await cls.inspect_kubectl_command(command)
@@ -229,7 +229,14 @@ class CommandProcessingService:
             parts = shlex.split(command)
             if "-o" not in parts and not any(part.startswith("--output=") for part in parts):
                 command += " -o yaml"
+
+        # Apply specific modifications for certain commands
+        if command.startswith("kubectl logs"):
+            if "--tail" not in command:
+                command += " --tail 50"
+
         return command
+
 
     @classmethod
     async def flatten_dict(
@@ -316,14 +323,14 @@ class CommandProcessingService:
         return markdown_table
 
     @classmethod
-    async def describe_to_markdown(cls, describe_output: str) -> str:
+    async def to_markdown(cls, output: str) -> str:
         """
-        Converts `kubectl describe` output to a Markdown code block.
+        Converts output to a Markdown code block.
 
         Args:
-            describe_output (str): The output of `kubectl describe` command.
+            output (str): The output of `kubectl describe` command.
 
         Returns:
             str: The Markdown representation of the describe output wrapped in a code block.
         """
-        return f"```\n{describe_output.strip()}\n```"
+        return f"```\n{output.strip()}\n```"

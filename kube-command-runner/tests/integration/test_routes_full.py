@@ -43,7 +43,7 @@ async def test_execute_kubectl_valid_command():
     result = response.json().get("result", "")
 
     # Define expected keywords to check in the result
-    expected_keywords = ["NAME", "STATUS", "AGE", "Active"]
+    expected_keywords = ["metadata.name", "status.phase"]
 
     for keyword in expected_keywords:
         assert keyword in result
