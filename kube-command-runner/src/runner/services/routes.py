@@ -120,3 +120,31 @@ class Routes:
 
             AppLogger.error("Received invalid popeye command. Skipping execution.")
             raise HTTPException(status_code=400, detail="Invalid popeye command.")
+
+        @self.router.post("/command/cost", response_model=dict)
+        async def execute_cost(command: Command) -> JSONResponse:
+            """
+            Endpoint for executing kubectl cost.
+
+            Args:
+                command (Command): Posted kubectl cost command
+
+            Returns:
+                Any: The result from execution of kubectl cost.
+            """
+
+            AppLogger.info("Processing: %s", command.command)
+
+            if await CommandProcessingService.is_valid_command(command.command):
+                AppLogger.info("Processing: %s", command.command)
+                response_text: str = await CommandService.process_and_execute_command(
+                    command.command
+                )
+
+                # Convert the response to Markdown for other commands
+                # response_text = await CommandProcessingService.to_markdown(response_text)
+
+                return JSONResponse(content={"result": response_text})
+
+            AppLogger.error("Received invalid cost command. Skipping execution.")
+            raise HTTPException(status_code=400, detail="Invalid cost command.")

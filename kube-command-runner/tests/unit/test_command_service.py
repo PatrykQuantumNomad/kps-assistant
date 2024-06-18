@@ -6,13 +6,11 @@ Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
 
-import asyncio
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from src.runner.exception.custom_exceptions import CommandExecutionError
-from src.runner.services.commands_processing_service import CommandProcessingService
 from src.runner.services.commands_service import CommandService
 
 
@@ -88,41 +86,6 @@ async def test_execute_piped_command_error():
         with pytest.raises(CommandExecutionError) as excinfo:
             await CommandService.execute_command(command)
         assert "non-zero exit status" in str(excinfo.value.description)
-
-
-@pytest.mark.asyncio
-async def test_convert_command_to_list():
-    """Test converting a command string to a command list."""
-
-    command = "kubectl get pods"
-    expected_list = ["kubectl", "get", "pods"]
-
-    command_list = await CommandProcessingService.convert_command_to_list(command)
-    assert command_list == expected_list
-
-
-@pytest.mark.asyncio
-async def test_is_valid_command_kubectl():
-    """Test validation of a valid kubectl command."""
-
-    command = "kubectl get pods"
-    assert await CommandProcessingService.is_valid_command(command)
-
-
-@pytest.mark.asyncio
-async def test_is_valid_command_invalid():
-    """Test validation of an invalid command."""
-
-    command = "invalidcommand"
-    assert not await CommandProcessingService.is_valid_command(command)
-
-
-def test_remove_markdown():
-    """Test removing markdown from a command string."""
-
-    command_string = "```\nkubectl get pods\n```"
-    cleaned_string = asyncio.run(CommandProcessingService.remove_markdown(command_string))
-    assert cleaned_string == "kubectl get pods"
 
 
 @pytest.mark.asyncio

@@ -7,9 +7,46 @@ Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
 
+import asyncio
+
 import pytest
 
 from src.runner.services.commands_processing_service import CommandProcessingService
+
+
+@pytest.mark.asyncio
+async def test_convert_command_to_list():
+    """Test converting a command string to a command list."""
+
+    command = "kubectl get pods"
+    expected_list = ["kubectl", "get", "pods"]
+
+    command_list = await CommandProcessingService.convert_command_to_list(command)
+    assert command_list == expected_list
+
+
+@pytest.mark.asyncio
+async def test_is_valid_command_kubectl():
+    """Test validation of a valid kubectl command."""
+
+    command = "kubectl get pods"
+    assert await CommandProcessingService.is_valid_command(command)
+
+
+@pytest.mark.asyncio
+async def test_is_valid_command_invalid():
+    """Test validation of an invalid command."""
+
+    command = "invalidcommand"
+    assert not await CommandProcessingService.is_valid_command(command)
+
+
+def test_remove_markdown():
+    """Test removing markdown from a command string."""
+
+    command_string = "```\nkubectl get pods\n```"
+    cleaned_string = asyncio.run(CommandProcessingService.remove_markdown(command_string))
+    assert cleaned_string == "kubectl get pods"
 
 
 @pytest.mark.asyncio
@@ -304,3 +341,33 @@ Labels:           app.kubernetes.io/component=backend
 
     markdown_output = await CommandProcessingService.to_markdown(describe_output)
     assert markdown_output == expected_markdown.strip()
+
+
+@pytest.mark.asyncio
+async def test_is_valid_command_cost():
+    """Test validation of a valid cost command."""
+
+    command = "kubectl cost report"
+    assert await CommandProcessingService.is_valid_command(command)
+
+
+@pytest.mark.asyncio
+async def test_is_valid_command_invalid_cost():
+    """Test validation of an invalid cost command."""
+
+    command = "kubectl costinvalid report"
+    assert not await CommandProcessingService.is_valid_command(command)
+
+
+@pytest.mark.asyncio
+async def test_registered_cost_command():
+    """
+    Test that a registered cost command is correctly identified as valid.
+    """
+    command_name = "cost"
+    regex_pattern = r"^kubectl cost\b"
+    CommandProcessingService.register_command(command_name, regex_pattern, [0])
+
+    assert await CommandProcessingService.is_valid_command("kubectl cost report") is True
+
+    del CommandProcessingService.COMMAND_REGISTRY[command_name]

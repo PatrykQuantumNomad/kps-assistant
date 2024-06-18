@@ -8,7 +8,7 @@ Copyright: 2024 Translucent Computing Inc.
 
 import re
 import shlex
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Tuple
 
 import yaml
 from tabulate import tabulate
@@ -18,6 +18,7 @@ class CommandProcessingService:
     """Utility class for processing terminal commands."""
 
     COMMAND_REGISTRY: Dict[str, Tuple[str, List[int]]] = {
+        "cost": (r"^kubectl cost\b", [0]),
         "kubectl": (r"^kubectl\b", [0]),
         "popeye": (r"^popeye\b", [0, 1]),
     }
@@ -188,18 +189,19 @@ class CommandProcessingService:
         """
         command = await cls.remove_markdown(command)
 
-        valid = False
         # check if command is allowed
         for command_name, (regex_pattern, _) in cls.COMMAND_REGISTRY.items():
             if re.match(regex_pattern, command):
                 command_list = await cls.convert_command_to_list(command)
-                if command_list and command_list[0] == command_name:
-                    if command_list[0] == "kubectl":
+                if command_list:
+                    if command_name == "kubectl" and command_list[0] == "kubectl":
                         allowed: Dict[str, bool] = await cls.inspect_kubectl_command(command)
-                        valid = allowed["is_allowed"]
-                    else:
-                        valid = True
-        return valid
+                        return allowed["is_allowed"]
+                    elif command_name == "cost" and command_list[:2] == ["kubectl", "cost"]:
+                        return True
+                    elif command_list[0] == command_name:
+                        return True
+        return False
 
     @staticmethod
     async def remove_markdown(command_string: str) -> str:
