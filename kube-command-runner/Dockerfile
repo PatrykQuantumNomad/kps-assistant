@@ -123,6 +123,9 @@ RUN groupadd -r ${group} -g ${gid} && \
     chown -R ${user}:${group} ${APP} && \
     chown -R ${user}:${group} ${HOME}/.local
 
+# Set proper permissions for /tmp directory
+RUN chmod 1777 /tmp
+
 WORKDIR ${APP}
 
 # Copy the rest of the code.
