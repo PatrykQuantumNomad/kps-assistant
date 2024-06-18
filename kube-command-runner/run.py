@@ -5,6 +5,7 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
+
 from fastapi import FastAPI
 
 from src.runner import create_app
@@ -13,9 +14,10 @@ from src.runner import create_app
 application: FastAPI = create_app()
 
 if __name__ == "__main__":
-    import uvicorn
-    import sys
     import os
+    import sys
+
+    import uvicorn
 
     try:
         # Retrieve settings from the application state
@@ -35,6 +37,7 @@ if __name__ == "__main__":
             log_level=settings.server_log_level,
             log_config="logging.json",
             use_colors=True,
+            timeout_keep_alive=300,
         )
     except Exception as e:
         print(f"Failed to start the FastAPI server: {e}", file=sys.stderr)

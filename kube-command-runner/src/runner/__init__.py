@@ -7,20 +7,38 @@ Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
 
+import asyncio
 import logging
 import logging.config
 from typing import Any, Dict
 
-from config import Settings
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 from starlette_exporter import PrometheusMiddleware, handle_metrics
+
+from config import Settings
 
 from .exception.fastapi_error_handler import ErrorHandler
 from .services.routes import Routes
 from .util.file_utils import load_json_file
 from .util.log_filter import SuppressSpecificLogEntries
 from .util.logger import AppLogger
+
+
+class TimeoutMiddleware(BaseHTTPMiddleware):
+    """Middleware to deal with long running requests."""
+
+    def __init__(self, app, timeout: int):
+        super().__init__(app)
+        self.timeout = timeout
+
+    async def dispatch(self, request, call_next):
+        try:
+            return await asyncio.wait_for(call_next(request), timeout=self.timeout)
+        except asyncio.TimeoutError:
+            return JSONResponse({"detail": "Request timed out"}, status_code=504)
 
 
 def setup_logging(fast_api: FastAPI):
@@ -143,5 +161,8 @@ def create_app() -> FastAPI:
     setup_error_handlers(fast_api)
     setup_routes(fast_api)
     setup_command_integration(fast_api)
+
+    # Add TimeoutMiddleware with a timeout of 300 seconds (5 minutes)
+    fast_api.add_middleware(TimeoutMiddleware, timeout=300)
 
     return fast_api
