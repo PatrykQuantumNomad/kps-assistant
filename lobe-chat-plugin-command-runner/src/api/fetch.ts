@@ -6,11 +6,14 @@
  * @copyright 2024 Translucent Computing Inc
  */
 
-import { CommandType, RequestData } from '../../type';
+import { CommandType, RequestData, ResponseData } from "./type.js"
 
-const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL?? 'http://localhost:3000/command/kubectl';
-const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE?? 'http://localhost:3000/command/popeye';
-const BASE_URL_COST = process.env.BASE_URL_COST?? 'http://localhost:3000/command/cost';
+const BASE_URL_KUBECTL =
+  process.env.BASE_URL_KUBECTL ?? "http://localhost:3000/command/kubectl"
+const BASE_URL_POPEYE =
+  process.env.BASE_URL_POPEYE ?? "http://localhost:3000/command/popeye"
+const BASE_URL_COST =
+  process.env.BASE_URL_COST ?? "http://localhost:3000/command/cost"
 
 /**
  * @function fetchResult
@@ -27,27 +30,29 @@ const BASE_URL_COST = process.env.BASE_URL_COST?? 'http://localhost:3000/command
  * const result = await fetchResult(command);
  * console.log(result);
  */
-const fetchResult = async (type: CommandType ,command: RequestData): Promise<string> => {
-
-  let baseUrl: string;
+const fetchResult = async (
+  type: CommandType,
+  command: RequestData
+): Promise<string> => {
+  let baseUrl: string
 
   // Determine the appropriate base URL based on the command type
   switch (type) {
     case CommandType.popeye: {
-      baseUrl = BASE_URL_POPEYE;
-      break;
+      baseUrl = BASE_URL_POPEYE
+      break
     }
     case CommandType.kubectl: {
-      baseUrl = BASE_URL_KUBECTL;
-      break;
+      baseUrl = BASE_URL_KUBECTL
+      break
     }
     case CommandType.cost: {
-      baseUrl = BASE_URL_COST;
-      break;
+      baseUrl = BASE_URL_COST
+      break
     }
     default: {
       // Throw an error if the command type is unsupported
-      throw new Error(`Unsupported command type: ${type}`);
+      throw new Error(`Unsupported command type: ${type}`)
     }
   }
 
@@ -55,24 +60,24 @@ const fetchResult = async (type: CommandType ,command: RequestData): Promise<str
   const response = await fetch(baseUrl, {
     body: JSON.stringify(command),
     headers: {
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     },
-    method: 'POST',
-  });
+    method: "POST",
+  })
 
   // Check if the request was successful
   if (!response.ok) {
-    throw new Error(`Kubectl request failed with status ${response.status}`);
+    throw new Error(`Kubectl request failed with status ${response.status}`)
   }
 
   // Parse the response JSON
-  const data = await response.json();
+  const data = await response.json() as ResponseData
   if (!data.result) {
-    throw new Error('Invalid response format: "result" property is missing');
+    throw new Error('Invalid response format: "result" property is missing')
   }
 
   // Return the result from the response
-  return data.result;
-};
+  return data.result
+}
 
-export default fetchResult;
+export default fetchResult

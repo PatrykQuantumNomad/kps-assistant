@@ -1,65 +1,80 @@
-FROM node:20.14-bookworm AS base
+# Dockerfile
+#
+# This Dockerfile builds and prepares a production-ready image for an Express.js application.
+# It uses multi-stage builds to create a minimal final image with only the necessary dependencies.
+#
+# @version 1.0.0
+# @date 2024-06-18
+# @copyright 2024 Translucent Computing Inc
 
-## Sharp dependencies, copy all the files for production
-FROM base AS sharp
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+# Define the Node version and Linux distro to use
+ARG NODE_VERSION=20.14-alpine3.20
 
-WORKDIR /app
+# Base image
+FROM node:${NODE_VERSION} AS base
 
-RUN pnpm add sharp
-
-## Install dependencies only when needed
+# Builder stage
 FROM base AS builder
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
+
+# Enable corepack for package management
 RUN corepack enable
 
+# Set the working directory
 WORKDIR /app
 
-COPY package.json ./
-COPY .npmrc ./
+# Copy package.json and package-lock.json
+COPY package*.json ./
 
-# If you want to build docker in China
-# RUN npm config set registry https://registry.npmmirror.com/
-RUN pnpm i
+# Install dependencies
+RUN npm install
 
+# Copy the rest of the application files
 COPY . .
-
-# Node
-ENV NODE_OPTIONS "--max-old-space-size=8192"
-
-# run build standalone for docker version
-RUN npm run build:docker
-
-## Production image, copy all the files and run next
-FROM node:20.14-alpine3.20 AS runner
-WORKDIR /app
 
 ENV NODE_ENV production
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+# Build the application
+RUN npm run build
 
-COPY --from=builder /app/public ./public
+# Production image
+FROM base AS runner
 
-# Set the correct permission for prerender cache
-RUN mkdir .next
-RUN chown nextjs:nodejs .next
+# Set the working directory
+WORKDIR /app
 
-# Automatically leverage output traces to reduce image size
-# https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=sharp --chown=nextjs:nodejs /app/node_modules/.pnpm ./node_modules/.pnpm
-
-USER nextjs
-
-EXPOSE 3210
-
-# set hostname to localhost
+# Set environment variables
+ENV NODE_ENV production
 ENV HOSTNAME "0.0.0.0"
-ENV PORT=3210
+ENV LOG_LEVEL "info"
 
-CMD ["node", "server.js"]
+ARG PORT=3000
+ENV PORT=${PORT}
+ARG PROBE_PORT=3200
+ENV PROBE_PORT=${PROBE_PORT}
+ENV ROARR_LOG=true
+
+# Create system user and group
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 expressjs
+
+# Copy necessary files from builder stage and set correct permissions
+COPY --from=builder --chown=expressjs:nodejs /app/package*.json ./
+COPY --from=builder --chown=expressjs:nodejs /app/public /app/public
+COPY --from=builder --chown=expressjs:nodejs /app/dist ./dist
+
+# Install production dependencies only
+RUN npm install --only=production \
+    && npm cache clean --force \
+    && rm -rf /tmp/* /var/cache/apk/* /root/.npm /root/.node-gyp
+
+# Switch to non-root user
+USER expressjs
+
+# Expose the application port
+EXPOSE ${PORT}
+
+# Add health check to ensure the container is running properly
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s CMD curl -f http://localhost:${PROBE_PORT}/health || exit 1
+
+# Command to run the application
+CMD ["node", "dist/server.js"]

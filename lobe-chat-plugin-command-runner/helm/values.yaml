@@ -36,7 +36,7 @@ containerSecurityContext:
   capabilities:
     drop:
     - ALL
-containerPortHttp: 3210
+containerPortHttp: 3000
 resources:
   limits:
     cpu: "100m"
@@ -44,8 +44,24 @@ resources:
   requests:
     cpu: "50m"
     memory: 128Mi
-livenessProbe: {}
-readinessProbe: {}
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 3200
+  failureThreshold: 1
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  successThreshold: 1
+  timeoutSeconds: 5
+livenessProbe:
+  httpGet:
+    path: /live
+    port: 3200
+  failureThreshold: 3
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  successThreshold: 1
+  timeoutSeconds: 5
 extraEnvVars:
   - name: BASE_URL_KUBECTL
     value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
@@ -55,3 +71,5 @@ extraEnvVars:
     value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/cost"
   - name: LOG_LEVEL
     value: "debug"
+  - name: PROBE_PORT
+    value: "3200"

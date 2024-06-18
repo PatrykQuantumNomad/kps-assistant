@@ -1,0 +1,10 @@
+.git/
+Dockerfile*
+tests/
+.gitignore
+.vscode/
+helm/
+cloudbuild.yaml
+Makefile
+dist/
+node_modules/
