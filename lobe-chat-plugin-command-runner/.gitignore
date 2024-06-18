@@ -26,6 +26,7 @@ coverage
 
 # production
 dist
+lib
 es
 logs
 test-output

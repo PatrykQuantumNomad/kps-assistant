@@ -12,7 +12,7 @@ import {
 
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import fetchResult from './utils';
+import fetchResult from '../../services/utils';
 import { RequestData, CommandType } from '../../type';
 
 // Configuration for Next.js API route
