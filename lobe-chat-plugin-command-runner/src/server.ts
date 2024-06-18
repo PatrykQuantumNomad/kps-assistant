@@ -82,6 +82,15 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true })) // Parse URL-encoded request bodies
 
+// Middleware to handle timeouts
+app.use((req, res, next) => {
+  res.setTimeout(300000, () => {
+    logger.error('Request has timed out.');
+    res.status(504).send('Request timed out.');
+  });
+  next();
+});
+
 // Welcome endpoint for the root route
 app.get("/", (req: Request, res: Response) => {
   res.send("Welcome to the Kubert plugin command runner gateway application!")
@@ -120,6 +129,9 @@ const server = app.listen(PORT, HOSTNAME, () => {
 
   logger.info(`Probes on  ${JSON.stringify(lightship.server.address())}`)
 });
+
+// Set server timeout to 5 minutes (300000 milliseconds)
+server.setTimeout(300000);
 
 // Handle server error and shutdown gracefully
 server.on('error', () => {
