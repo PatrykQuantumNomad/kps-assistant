@@ -101,21 +101,12 @@ RUN mkdir -p ${APP}
 COPY --from=builder /root/.local ${HOME}/.local
 
 # Copy kubectl and popeye from builder stage
-COPY --from=builder /usr/local/bin/kubectl /usr/local/bin/kubectl
-COPY --from=builder /usr/local/bin/popeye /usr/local/bin/popeye
-COPY --from=builder /usr/local/krew /usr/local/krew
+COPY --from=builder --chown=${user}:${gid} /usr/local/bin/kubectl /usr/local/bin/kubectl
+COPY --from=builder --chown=${user}:${gid} /usr/local/bin/popeye /usr/local/bin/popeye
+COPY --from=builder --chown=${user}:${gid} /usr/local/krew /usr/local/krew
 
-# Verify installations in the final image
-RUN kubectl version --client
-RUN popeye version
-RUN kubectl krew version
-
-# Install the cost plugin
-RUN kubectl krew update && kubectl krew install cost
-
-# change own to docker user
+# change own to docker user for krew
 RUN chown -R ${uid}:${gid} /usr/local/krew
-RUN chown -R ${uid}:${gid} ${HOME}/.krew
 
 # Setup non-root user and app directory
 RUN groupadd -r ${group} -g ${gid} && \
@@ -124,15 +115,29 @@ RUN groupadd -r ${group} -g ${gid} && \
     chown -R ${user}:${group} ${HOME}/.local
 
 # Set proper permissions for /tmp directory
-RUN chmod 1777 /tmp
+RUN rm -rf /tmp/* && chmod -R 1777 /tmp
 
 WORKDIR ${APP}
 
 # Copy the rest of the code.
 COPY --chown=${user}:${group} . .
 
+# Verify installations in the final image
+# run as root, few issue with krew install script
+RUN kubectl krew version
+
+# change own to docker user for krew dir
+RUN chown -R ${uid}:${gid} ${HOME}/.krew
+
 # Switch to the non-root user
 USER ${uid}:${gid}
+
+# Verify installations in the final image
+RUN kubectl version --client
+RUN popeye version
+
+# Install the cost plugin
+RUN kubectl krew update && kubectl krew install cost
 
 # Define the port number to expose at build time.
 EXPOSE $PORT
