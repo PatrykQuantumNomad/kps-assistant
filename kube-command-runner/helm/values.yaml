@@ -47,6 +47,12 @@ extraEnvVars:
     value: "debug"
   - name: LOG_PATH
     value: "logging.json"
+  - name: SERVICE_PORT
+    value: "9003"
+  - name: SERVICE_NAME
+    value: "opencost"
+  - name: KUBECOST_NAMESPACE
+    value: "kubert-observability"
 resources:
   limits:
     cpu: "300m"

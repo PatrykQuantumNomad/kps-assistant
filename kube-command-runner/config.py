@@ -8,7 +8,9 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     """Configuration settings."""
@@ -19,5 +21,9 @@ class Settings(BaseSettings):
     server_log_level: str = "info"
     app_log_level: str = "debug"
     logging_path: str = "logging.json"
+
+    service_port: str = "9003"
+    service_name: str = "opencost"
+    kubecost_namespace: str = "kubert-observability"
 
     model_config = SettingsConfigDict(env_file=".env")

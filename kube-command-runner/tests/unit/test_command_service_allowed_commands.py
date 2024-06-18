@@ -11,6 +11,7 @@ import asyncio
 
 import pytest
 
+from config import Settings
 from src.runner.services.commands_processing_service import CommandProcessingService
 
 
@@ -371,3 +372,46 @@ async def test_registered_cost_command():
     assert await CommandProcessingService.is_valid_command("kubectl cost report") is True
 
     del CommandProcessingService.COMMAND_REGISTRY[command_name]
+
+
+@pytest.mark.asyncio
+async def test_process_kubectl_cost_command(monkeypatch):
+    """Test the cost processing method."""
+    # Set up environment variables for the test using monkeypatch
+    monkeypatch.setenv("SERVICE_PORT", "9003")
+    monkeypatch.setenv("SERVICE_NAME", "opencost")
+    monkeypatch.setenv("KUBECOST_NAMESPACE", "kubert-observability")
+
+    # Create a settings instance with the mocked environment variables
+    settings = Settings()
+
+    # Test case when the command already has all required flags
+    command_with_flags = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    result = await CommandProcessingService.process_kubectl_cost_command(
+        command_with_flags, settings
+    )
+    assert result == command_with_flags
+
+    # Test case when the command does not have any required flags
+    command_without_flags = "kubectl cost"
+    expected_command = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    result = await CommandProcessingService.process_kubectl_cost_command(
+        command_without_flags, settings
+    )
+    assert result == expected_command
+
+    # Test case when the command has some of the required flags
+    command_with_some_flags = "kubectl cost --service-port 9003"
+    expected_command_with_some_flags = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    result = await CommandProcessingService.process_kubectl_cost_command(
+        command_with_some_flags, settings
+    )
+    assert result == expected_command_with_some_flags
+
+    # Test case when the command has similar but not exact flags
+    command_with_similar_flags = "kubectl cost --service-port 8080 --service-name other"
+    expected_command_with_similar_flags = "kubectl cost --service-port 8080 --service-name other --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    result = await CommandProcessingService.process_kubectl_cost_command(
+        command_with_similar_flags, settings
+    )
+    assert result == expected_command_with_similar_flags

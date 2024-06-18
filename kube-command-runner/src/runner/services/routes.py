@@ -137,12 +137,12 @@ class Routes:
 
             if await CommandProcessingService.is_valid_command(command.command):
                 AppLogger.info("Processing: %s", command.command)
-                response_text: str = await CommandService.process_and_execute_command(
-                    command.command
+
+                updates = await CommandProcessingService.process_kubectl_cost_command(
+                    command.command, self.state.settings
                 )
 
-                # Convert the response to Markdown for other commands
-                # response_text = await CommandProcessingService.to_markdown(response_text)
+                response_text: str = await CommandService.process_and_execute_command(updates)
 
                 return JSONResponse(content={"result": response_text})
 

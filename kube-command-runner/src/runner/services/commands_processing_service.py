@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Tuple
 import yaml
 from tabulate import tabulate
 
+from config import Settings
+
 
 class CommandProcessingService:
     """Utility class for processing terminal commands."""
@@ -239,6 +241,37 @@ class CommandProcessingService:
         if command.startswith("kubectl logs"):
             if "--tail" not in command:
                 command += " --tail 50"
+
+        return command
+
+    @classmethod
+    async def process_kubectl_cost_command(cls, command: str, settings: Settings) -> str:
+        """
+        Processes the kubectl cost command by adding necessary flags.
+
+        Args:
+            command (str): The kubectl cost command string to check and modify if necessary.
+
+        Returns:
+            str: The modified command string with additional flags added.
+        """
+        # Fetch values from the settings
+        service_port = settings.service_port
+        service_name = settings.service_name
+        kubecost_namespace = settings.kubecost_namespace
+
+        # Check if the command starts with 'kubectl cost'
+        if command.startswith("kubectl cost"):
+            # Add the specified flags if they are not already present
+            required_flags = [
+                f"--service-port {service_port}",
+                f"--service-name {service_name}",
+                f"--kubecost-namespace {kubecost_namespace}",
+                "--allocation-path /allocation/compute",
+            ]
+            for flag in required_flags:
+                if flag not in command:
+                    command += f" {flag}"
 
         return command
 
