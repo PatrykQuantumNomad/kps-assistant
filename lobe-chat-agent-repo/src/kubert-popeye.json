@@ -12,9 +12,9 @@
         ]
     },
     "meta":{
-        "avatar":"👨‍💻",
-        "backgroundColor":"#ffef5c",
-        "description":"Kubert agent that executes kubectl commands.",
+        "avatar":"🛡️",
+        "backgroundColor":"rgba(0,0,0,0)",
+        "description":"Kubert agent that executes Popeye commands.",
         "title":"Kubert - Popeye",
         "tags":[
             "Agent",
