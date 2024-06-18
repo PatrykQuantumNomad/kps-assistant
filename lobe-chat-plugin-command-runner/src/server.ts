@@ -57,7 +57,29 @@ const corsOptions: CorsOptions = {
 // Middleware setup
 app.use(compression()) // compress all responses
 app.use(cors(corsOptions)) // Enable CORS with the specified options
-app.use(express.json()) // Parse JSON request bodies
+
+// Middleware to handle different content types
+app.use((req, res, next) => {
+  const contentType = req.headers['content-type'] || '';
+  if (contentType.includes('application/json')) {
+    express.json()(req, res, next);
+  } else if (contentType.includes('text/plain')) {
+    express.text()(req, res, (err) => {
+      if (err) {
+        next(err);
+      } else {
+        try {
+          req.body = JSON.parse(req.body);
+          next();
+        } catch (parseError) {
+          res.status(400).send('Invalid JSON payload');
+        }
+      }
+    });
+  } else {
+    next();
+  }
+});
 app.use(express.urlencoded({ extended: true })) // Parse URL-encoded request bodies
 
 // Welcome endpoint for the root route

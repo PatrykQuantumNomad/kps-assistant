@@ -40,12 +40,8 @@ export default async (req: Request, res: Response) => {
       })
     }
 
-    // Ensure the body is parsed correctly, whether it's a string or an object
-    const requestBody =
-      typeof req.body === "string" ? JSON.parse(req.body) : req.body
-
     // Parse the request payload
-    const { apiName, arguments: args, manifest } = requestBody
+    const { apiName, arguments: args, manifest } = req.body
     const { command } = JSON.parse(args)
 
     // Determine the API endpoint based on apiName from the manifest
