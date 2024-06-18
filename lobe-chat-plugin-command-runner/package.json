@@ -57,7 +57,9 @@
     "next": "14.2.4",
     "react": ">=18",
     "react-dom": ">=18",
-    "react-layout-kit": "^1"
+    "react-layout-kit": "^1",
+    "pino": "^9.2.0",
+    "pino-pretty": "^11.2.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",

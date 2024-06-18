@@ -14,6 +14,7 @@ import {
   PluginErrorType,
   getPluginErrorStatus,
 } from '@lobehub/chat-plugin-sdk';
+import logger from "@/lib/logger";
 
 // Custom error class for handling API errors
 class ApiError extends Error {
@@ -47,10 +48,11 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
   try {
     // Log the incoming request
-    console.log(`Incoming ${req.method} request to ${req.url} with body:`, req.body);
+    logger.debug(`Incoming ${req.method} request to ${req.url} with header: ${JSON.stringify(req.headers)}, body: ${JSON.stringify(req.body)}`);
 
     // Only allow POST requests
     if (req.method !== 'POST') {
+      logger.warn(`[gateway] only allow POST method`);
       return res.status(PluginErrorType.MethodNotAllowed).send({ body: '[gateway] only allow POST method', errorType: PluginErrorType.PluginGatewayError});
     }
 
@@ -65,6 +67,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     // Determine the API endpoint based on apiName from the manifest
     const apiConfig = manifest.api.find((api: { name: string }) => api.name === apiName);
     if (!apiConfig) {
+      logger.error(`Invalid apiName: ${apiName}`);
       res.status(getPluginErrorStatus(PluginErrorType.PluginManifestInvalid)).send({ body: 'Invalid apiName' });
     }
 
@@ -80,6 +83,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     // Check if the API response is ok (status in the range 200-299)
     if (!apiResponse.ok) {
       const errorMessage = await apiResponse.text();
+      logger.error(`API request failed with status ${apiResponse.status}: ${errorMessage}`);
       throw new ApiError(apiResponse.status, errorMessage);
     }
 
@@ -101,8 +105,10 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
   } catch (error) {
     if (error instanceof ApiError) {
+      logger.error(`API Error: ${error.message}`);
       res.status(error.status).send({ body: error.message, errorType: PluginErrorType.InternalServerError });
     } else {
+      logger.error('Internal Server Error:', error);
       res.status(PluginErrorType.InternalServerError).send({ body: 'Internal Server Error', errorType: PluginErrorType.PluginGatewayError });
     }
   }

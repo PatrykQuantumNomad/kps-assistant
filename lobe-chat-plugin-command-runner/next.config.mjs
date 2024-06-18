@@ -5,6 +5,9 @@ const nextConfig = {
   output: buildWithDocker ? 'standalone' : undefined,
   reactStrictMode: true,
   transpilePackages: ['@lobehub/ui'],
+  experimental: {
+    serverComponentsExternalPackages: ['pino','pino-pretty']
+  },
   async headers() {
     return [
       {
