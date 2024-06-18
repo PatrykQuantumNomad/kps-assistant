@@ -97,25 +97,21 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["pyth
 
 RUN mkdir -p ${APP}
 
-# Copy pip dependencies into a directory accessible to the non-root user
-COPY --from=builder /root/.local ${HOME}/.local
-
-# Copy kubectl and popeye from builder stage
-COPY --from=builder --chown=${user}:${gid} /usr/local/bin/kubectl /usr/local/bin/kubectl
-COPY --from=builder --chown=${user}:${gid} /usr/local/bin/popeye /usr/local/bin/popeye
-COPY --from=builder --chown=${user}:${gid} /usr/local/krew /usr/local/krew
-
-# change own to docker user for krew
-RUN chown -R ${uid}:${gid} /usr/local/krew
-
 # Setup non-root user and app directory
 RUN groupadd -r ${group} -g ${gid} && \
-    useradd -u ${uid} -l -r -g ${group} -s /bin/bash -c "Docker image user" ${user} && \
-    chown -R ${user}:${group} ${APP} && \
-    chown -R ${user}:${group} ${HOME}/.local
+    useradd -u ${uid} -l -r -g ${group} -s /bin/bash -c "Docker image user" ${user}
 
-# Set proper permissions for /tmp directory
-RUN rm -rf /tmp/* && chmod -R 1777 /tmp
+    # Copy pip dependencies into a directory accessible to the non-root user
+COPY --from=builder --chown=${user}:${group} /root/.local ${HOME}/.local
+
+# Copy kubectl and popeye from builder stage
+COPY --from=builder --chown=${user}:${group} /usr/local/bin/kubectl /usr/local/bin/kubectl
+COPY --from=builder --chown=${user}:${group} /usr/local/bin/popeye /usr/local/bin/popeye
+COPY --from=builder --chown=${user}:${group} /usr/local/krew /usr/local/krew
+
+# update permissions 
+RUN chown -R ${user}:${group} ${APP} && \
+    rm -rf /tmp/* && chmod -R 1777 /tmp
 
 WORKDIR ${APP}
 
