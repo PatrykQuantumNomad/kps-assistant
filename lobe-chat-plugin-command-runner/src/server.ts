@@ -24,6 +24,8 @@ import kubectlHandler from "./api/kubectl.js"
 import popeyeHandler from "./api/popeye.js"
 import costHandler from "./api/cost.js"
 
+import logger from './api/logger.js';
+
 // Configuration variables
 const PORT = Number(process.env.PORT?? 3000)
 const PROBE_PORT = Number(process.env.PROBE_PORT?? 3200)
@@ -79,7 +81,7 @@ app.post("/api/cost", costHandler)
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   if (process.env.NODE_ENV === "development") {
-    console.error(err)
+    logger.error(err)
   }
   res.status(500).send({
     message: err.message,
@@ -89,12 +91,12 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 
 // Start the server
 const server = app.listen(PORT, HOSTNAME, () => {
-  console.log(`Server is listening on port: ${PORT} and hostname: ${HOSTNAME}`);
+  logger.info(`Server is listening on port: ${PORT} and hostname: ${HOSTNAME}`);
   // Lightship default state is "SERVER_IS_NOT_READY". Therefore, you must signal
   // that the server is now ready to accept connections.
   lightship.signalReady();
 
-  console.log(`Probes on  ${JSON.stringify(lightship.server.address())}`)
+  logger.info(`Probes on  ${JSON.stringify(lightship.server.address())}`)
 });
 
 // Handle server error and shutdown gracefully
@@ -103,7 +105,7 @@ server.on('error', () => {
 });
 
 lightship.registerShutdownHandler(() => {
-  console.log('Probe: Closing server.');
+  logger.info('Probe: Closing server.');
   server.close();  
 });
 
@@ -117,15 +119,15 @@ lightship.signalReady();
 
 // Handle graceful shutdown
 const shutdown = () => {
-  console.log('Received kill signal, shutting down gracefully...');
+  logger.info('Received kill signal, shutting down gracefully...');
   server.close(() => {
-    console.log('Closed out remaining connections.');
+    logger.info('Closed out remaining connections.');
     process.exit(0);
   });
 
   // Force close server after 5 seconds
   setTimeout(() => {
-    console.error('Could not close connections in time, forcefully shutting down');
+    logger.error('Could not close connections in time, forcefully shutting down');
     process.exit(1);
   }, 5000);
 };

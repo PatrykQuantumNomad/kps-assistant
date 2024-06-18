@@ -14,10 +14,13 @@ import winston from "winston"
 // Create and configure the Winston logger
 const logger = winston.createLogger({
   // Set the logging level from the environment variable or default to "debug"
-  level: process.env.LOG_LEVEL || "debug",
+  level: process.env.LOG_LEVEL?? "debug",
 
   // Format the log messages as JSON
-  format: winston.format.json(),
+  format: winston.format.combine(
+    winston.format.timestamp(),
+    winston.format.json()
+  ),
 
   // Send logs to the console
   transports: [new winston.transports.Console()],
