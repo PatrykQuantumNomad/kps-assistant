@@ -144,6 +144,8 @@ class Routes:
 
                 response_text: str = await CommandService.process_and_execute_command(updates)
 
+                response_text = await CommandProcessingService.to_markdown(response_text)
+
                 return JSONResponse(content={"result": response_text})
 
             AppLogger.error("Received invalid cost command. Skipping execution.")
