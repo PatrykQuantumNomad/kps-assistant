@@ -7,12 +7,12 @@ export const logger: Logger = pino(
     transport: {
       target: 'pino-pretty',
       options: {
-        colorize: process.env.NODE_ENV!== 'production',
+        colorize: true
       },
     },
+    level: 'debug'
   } : {
-    // Fallback options when not in development mode
-    level: process.env.LOG_LEVEL
+    level: 'debug',
   }
 );
 
