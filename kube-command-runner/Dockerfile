@@ -103,13 +103,18 @@ ENV PORT $PORT
 # Set Healthcheck
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["python3", "health_check.py"]
 
-RUN mkdir -p ${APP}
-
 # Setup non-root user and app directory
 RUN groupadd -r ${group} -g ${gid} && \
     useradd -u ${uid} -l -r -g ${group} -s /bin/bash -c "Docker image user" ${user}
 
-    # Copy pip dependencies into a directory accessible to the non-root user
+RUN mkdir -p ${APP} ${HOME}/.config ${HOME}/.local/share && \
+    chown -R ${user}:${group} ${HOME}/.config ${HOME}/.local/share && \
+    chown -R ${user}:${group} ${APP} && \
+    rm -rf /tmp/* && chmod -R 1777 /tmp
+
+WORKDIR ${APP}
+
+# Copy pip dependencies into a directory accessible to the non-root user
 COPY --from=builder --chown=${user}:${group} /root/.local ${HOME}/.local
 
 # Copy kubectl and popeye from builder stage
@@ -117,12 +122,6 @@ COPY --from=builder --chown=${user}:${group} /usr/local/bin/kubectl /usr/local/b
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/popeye /usr/local/bin/popeye
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/helm /usr/local/bin/helm
 COPY --from=builder --chown=${user}:${group} /usr/local/krew /usr/local/krew
-
-# update permissions 
-RUN chown -R ${user}:${group} ${APP} && \
-    rm -rf /tmp/* && chmod -R 1777 /tmp
-
-WORKDIR ${APP}
 
 # Copy the rest of the code.
 COPY --chown=${user}:${group} . .
