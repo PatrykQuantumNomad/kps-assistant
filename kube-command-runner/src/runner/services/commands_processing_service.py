@@ -118,6 +118,46 @@ class CommandProcessingService:
         "automountServiceAccountToken",
         "creationTimestamp",
         "resourceVersion",
+        "clientVersion.compiler",
+        "clientVersion.gitCommit",
+        "clientVersion.buildDate",
+        "clientVersion.gitTreeState",
+        "clientVersion.gitVersion",
+        "clientVersion.goVersion",
+        "serverVersion.gitVersion",
+        "serverVersion.goVersion",
+        "serverVersion.compiler",
+        "serverVersion.gitCommit",
+        "serverVersion.gitTreeState",
+        "serverVersion.buildDate",
+        "kustomizeVersion",
+        "spec.podCIDR",
+        "spec.podCIDRs",
+        "spec.providerID",
+        "status.addresses",
+        "status.allocatable.ephemeral-storage",
+        "status.allocatable.hugepages-1Gi",
+        "status.allocatable.hugepages-2Mi",
+        "status.capacity.cpu",
+        "status.capacity.ephemeral-storage",
+        "status.capacity.hugepages-1Gi",
+        "status.capacity.hugepages-2Mi",
+        "status.capacity.memory",
+        "status.capacity.pods",
+        "status.daemonEndpoints",
+        "status.images",
+        "status.volumesInUse",
+        "status.volumesAttached",
+        "status.nodeInfo.bootID",
+        "status.nodeInfo.osImage",
+        "status.nodeInfo.systemUUID",
+        "status.nodeInfo.machineID",
+        "status.nodeInfo.containerRuntimeVersion",
+        "status.nodeInfo.kernelVersion",
+        "status.nodeInfo.kubeProxyVersion",
+        "status.nodeInfo.architecture",
+        "status.nodeInfo.kubeletVersion",
+        "status.nodeInfo.operatingSystem",
     }
 
     @classmethod
@@ -372,3 +412,11 @@ class CommandProcessingService:
             str: The Markdown representation of the describe output wrapped in a code block.
         """
         return f"```\n{output.strip()}\n```"
+
+    @classmethod
+    async def process_bash(cls, output: str) -> str:
+        # Regex to match ANSI escape sequences
+        ansi_escape = re.compile(r"\x1B\[[0-?]*[ -/]*[@-~]")
+
+        # Remove ANSI escape sequences from the string
+        return ansi_escape.sub("", output)

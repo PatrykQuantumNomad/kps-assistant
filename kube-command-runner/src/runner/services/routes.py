@@ -88,6 +88,8 @@ class Routes:
                 if inspect_result["supports_output_flag"]:
                     response_text = await CommandProcessingService.yaml_to_markdown(response_text)
                 else:
+                    response_text = await CommandProcessingService.process_bash(response_text)
+
                     # Convert the response to Markdown for other commands
                     response_text = await CommandProcessingService.to_markdown(response_text)
 
