@@ -15,6 +15,10 @@
       {
         "name": "Lobechar Agent Repo",
         "path": "../lobe-chat-agent-repo/"
-      }      
+      },
+      {
+        "name": "Observability Tool",
+        "path": "../observability-tool/"
+      }          
     ]
   }

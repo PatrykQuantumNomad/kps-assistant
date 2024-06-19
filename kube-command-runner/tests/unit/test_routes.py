@@ -90,7 +90,7 @@ async def test_execute_kubectl_valid_command(command_service_mock):
 
 def test_execute_kubectl_invalid_command(command_service_mock):
     """Test executing an invalid kubectl command."""
-    is_valid_command_mock, _, _, _ = command_service_mock
+    is_valid_command_mock, _, _, _, _, _ = command_service_mock
     is_valid_command_mock.return_value = False
 
     response = client.post("/command/kubectl", json={"command": "invalid command"})
@@ -107,6 +107,8 @@ async def test_execute_kubectl_command_without_yaml_support(command_service_mock
         inspect_kubectl_command_mock,
         process_kubectl_command_mock,
         process_and_execute_command_mock,
+        process_bash_mock,
+        process_single_markdown_result_mock,
     ) = command_service_mock
 
     # Setup mocks
@@ -114,6 +116,8 @@ async def test_execute_kubectl_command_without_yaml_support(command_service_mock
     inspect_kubectl_command_mock.return_value = {"supports_output_flag": False}
     process_kubectl_command_mock.return_value = "kubectl get nodes"
     process_and_execute_command_mock.return_value = "node output"
+    process_bash_mock.return_value = "node output"
+    process_single_markdown_result_mock.return_value = ""
 
     response = client.post("/command/kubectl", json={"command": "kubectl get nodes"})
 
@@ -123,7 +127,7 @@ async def test_execute_kubectl_command_without_yaml_support(command_service_mock
 
 def test_execute_popeye_valid_command(command_service_mock):
     """Test executing a valid popeye command."""
-    is_valid_command_mock, _, _, process_and_execute_command_mock = command_service_mock
+    is_valid_command_mock, _, _, process_and_execute_command_mock, _, _ = command_service_mock
     is_valid_command_mock.return_value = True
     process_and_execute_command_mock.return_value = "popeye output"
 
@@ -135,7 +139,7 @@ def test_execute_popeye_valid_command(command_service_mock):
 
 def test_execute_popeye_invalid_command(command_service_mock):
     """Test executing an invalid popeye command."""
-    is_valid_command_mock, _, _, _ = command_service_mock
+    is_valid_command_mock, _, _, _, _, _ = command_service_mock
     is_valid_command_mock.return_value = False
 
     response = client.post("/command/popeye", json={"command": "invalid command"})
