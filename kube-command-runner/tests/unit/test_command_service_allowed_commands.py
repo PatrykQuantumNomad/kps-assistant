@@ -415,3 +415,27 @@ async def test_process_kubectl_cost_command(monkeypatch):
         command_with_similar_flags, settings
     )
     assert result == expected_command_with_similar_flags
+
+
+@pytest.mark.asyncio
+async def test_process_bash():
+    """Test the removal of bash string from the output."""
+    input_str = "[0;32mKubernetes control plane[0m is running at [0;33mhttps://10.14.0.1:443[0m"
+    expected_output = "Kubernetes control plane is running at https://10.14.0.1:443"
+    result = await CommandProcessingService.process_bash(input_str)
+    assert result == expected_output, f"Expected: {expected_output}, but got: {result}"
+
+
+@pytest.mark.asyncio
+async def test_process_single_markdown_result():
+    """"""
+    input_str = """| metadata.name   | metadata.namespace   |   spec.expirationSeconds | status.token |
+|:----------------|:---------------------|-------------------------:|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| headlamp        | kubert-observability |                     3600 | eyJhbGciOiJSUzI1NiIsImtpZCI6IjhVdTJONlhxbVFON1VwVURocl9jQk45d2JVVDRsSHpWa2VZWjBjdVZEU0kifQ.eyJhdWQiOlsiaHR0cHM6Ly9jb250YWluZXIuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvdGNpbmMtZGV2L2xvY2F0aW9ucy9ub3J0aGFtZXJpY2Etbm9ydGhlYXN0Mi1hL2NsdXN0ZXJzL3RjLXRla3N0YWNrLWtwcy1wcm9kLWNsdXN0ZXIiXSwiZXhwIjoxNzE4ODA2MDA2LCJpYXQiOjE3MTg4MDI0MDYsImlzcyI6Imh0dHBzOi8vY29udGFpbmVyLmdvb2dsZWFwaXMuY29tL3YxL3Byb2plY3RzL3RjaW5jLWRldi9sb2NhdGlvbnMvbm9ydGhhbWVyaWNhLW5vcnRoZWFzdDItYS9jbHVzdGVycy90Yy10ZWtzdGFjay1rcHMtcHJvZC1jbHVzdGVyIiwia3ViZXJuZXRlcy5pbyI6eyJuYW1lc3BhY2UiOiJrdWJlcnQtb2JzZXJ2YWJpbGl0eSIsInNlcnZpY2VhY2NvdW50Ijp7Im5hbWUiOiJoZWFkbGFtcCIsInVpZCI6IjE3YTQwMmI4LTgwMGYtNGQ3Ny1hOWVjLTU0MjE0ODc1ZThhZCJ9fSwibmJmIjoxNzE4ODAyNDA2LCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6a3ViZXJ0LW9ic2VydmFiaWxpdHk6aGVhZGxhbXAifQ.aStCCp65Ru3aLM1TiYQFE1V9R3QppAm4GxJTUPSB32knQlBdh5WTHRVFVgIA09dJPr8ratWjrd8dm1Dn6JoLVE4nTvTg-fs-d_wCUmPLC5pZpWUJdax0up0jLnbCf6ndQzZQ0wCl2EFiAs3P6kb3nFFi_6QVmxbflcNj3d1yy48STuB5hrx52w1CM3mlW5Qnb4PHCAQbdsBEVNVbz-3LeQyUfvhQsjbBy8bLvpnY5jTCtATsaw3OH8bScLWglaLAtMZPuZJ_o_a9quCfDEZFBJE2qbQXjLCR2BApJ3US-Ah8XyghOH3xlKLeUh38nB0NKtfke5DU-UiWgyAFN3DGEg |
+"""
+    expected_output = """metadata.name: headlamp
+metadata.namespace: kubert-observability
+spec.expirationSeconds: 3600
+status.token: eyJhbGciOiJSUzI1NiIsImtpZCI6IjhVdTJONlhxbVFON1VwVURocl9jQk45d2JVVDRsSHpWa2VZWjBjdVZEU0kifQ.eyJhdWQiOlsiaHR0cHM6Ly9jb250YWluZXIuZ29vZ2xlYXBpcy5jb20vdjEvcHJvamVjdHMvdGNpbmMtZGV2L2xvY2F0aW9ucy9ub3J0aGFtZXJpY2Etbm9ydGhlYXN0Mi1hL2NsdXN0ZXJzL3RjLXRla3N0YWNrLWtwcy1wcm9kLWNsdXN0ZXIiXSwiZXhwIjoxNzE4ODA2MDA2LCJpYXQiOjE3MTg4MDI0MDYsImlzcyI6Imh0dHBzOi8vY29udGFpbmVyLmdvb2dsZWFwaXMuY29tL3YxL3Byb2plY3RzL3RjaW5jLWRldi9sb2NhdGlvbnMvbm9ydGhhbWVyaWNhLW5vcnRoZWFzdDItYS9jbHVzdGVycy90Yy10ZWtzdGFjay1rcHMtcHJvZC1jbHVzdGVyIiwia3ViZXJuZXRlcy5pbyI6eyJuYW1lc3BhY2UiOiJrdWJlcnQtb2JzZXJ2YWJpbGl0eSIsInNlcnZpY2VhY2NvdW50Ijp7Im5hbWUiOiJoZWFkbGFtcCIsInVpZCI6IjE3YTQwMmI4LTgwMGYtNGQ3Ny1hOWVjLTU0MjE0ODc1ZThhZCJ9fSwibmJmIjoxNzE4ODAyNDA2LCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6a3ViZXJ0LW9ic2VydmFiaWxpdHk6aGVhZGxhbXAifQ.aStCCp65Ru3aLM1TiYQFE1V9R3QppAm4GxJTUPSB32knQlBdh5WTHRVFVgIA09dJPr8ratWjrd8dm1Dn6JoLVE4nTvTg-fs-d_wCUmPLC5pZpWUJdax0up0jLnbCf6ndQzZQ0wCl2EFiAs3P6kb3nFFi_6QVmxbflcNj3d1yy48STuB5hrx52w1CM3mlW5Qnb4PHCAQbdsBEVNVbz-3LeQyUfvhQsjbBy8bLvpnY5jTCtATsaw3OH8bScLWglaLAtMZPuZJ_o_a9quCfDEZFBJE2qbQXjLCR2BApJ3US-Ah8XyghOH3xlKLeUh38nB0NKtfke5DU-UiWgyAFN3DGEg"""
+    result = await CommandProcessingService.process_single_markdown_result(input_str)
+    assert result == expected_output, f"Expected: {expected_output}, but got: {result}"

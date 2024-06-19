@@ -87,6 +87,10 @@ class Routes:
                 # Convert the response to Markdown if the command supports the '-o yaml' flag
                 if inspect_result["supports_output_flag"]:
                     response_text = await CommandProcessingService.yaml_to_markdown(response_text)
+                    # Only for one record convert the yaml
+                    response_text = await CommandProcessingService.process_single_markdown_result(
+                        response_text
+                    )
                 else:
                     response_text = await CommandProcessingService.process_bash(response_text)
 

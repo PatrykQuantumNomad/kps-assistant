@@ -158,6 +158,28 @@ class CommandProcessingService:
         "status.nodeInfo.architecture",
         "status.nodeInfo.kubeletVersion",
         "status.nodeInfo.operatingSystem",
+        "metadata.generation",
+        "spec.progressDeadlineSeconds",
+        "spec.revisionHistoryLimit",
+        "spec.selector.matchLabels",
+        "spec.strategy",
+        "spec.template",
+        "spec.template.metadata",
+        "spec.template.spec.affinity",
+        "spec.template.spec.automountServiceAccountToken",
+        "spec.template.spec.containers",
+        "spec.template.spec.dnsPolicy",
+        "spec.template.spec.restartPolicy",
+        "spec.template.spec.schedulerName",
+        "spec.template.spec.securityContext",
+        "spec.template.spec.serviceAccount",
+        "spec.template.spec.serviceAccountName",
+        "spec.template.spec.terminationGracePeriodSeconds",
+        "spec.template.spec.volumes",
+        "status.availableReplicas",
+        "status.observedGeneration",
+        "status.readyReplicas",
+        "status.updatedReplicas",
     }
 
     @classmethod
@@ -415,8 +437,43 @@ class CommandProcessingService:
 
     @classmethod
     async def process_bash(cls, output: str) -> str:
+        """
+        Process the output of a bash command to remove ANSI escape sequences.
+
+        Args:
+            output (str): The string output from a bash command that
+                may contain ANSI escape sequences.
+
+        Returns:
+            str: The processed string with ANSI escape sequences removed.
+        """
         # Regex to match ANSI escape sequences
         ansi_escape = re.compile(r"\x1B\[[0-?]*[ -/]*[@-~]")
 
         # Remove ANSI escape sequences from the string
         return ansi_escape.sub("", output)
+
+    @classmethod
+    async def process_single_markdown_result(cls, output: str) -> str:
+        """
+        Process a markdown table with a single row into a row-based format.
+
+        Args:
+            output (str): The string containing a markdown table with a single row.
+
+        Returns:
+            str: The processed string in a row-based format,
+                with each header-value pair on a new line.
+        """
+        # Split the markdown table into lines
+        lines = output.strip().split("\n")
+
+        if len(lines) - 2 > 1:  # Subtracting header and delimiter lines
+            return output
+
+        # Extract headers and values
+        headers = [header.strip() for header in re.split(r"\s*\|\s*", lines[0])[1:-1]]
+        values = [value.strip() for value in re.split(r"\s*\|\s*", lines[2])[1:-1]]
+
+        # Format the row-based output
+        return "\n".join(f"{header}: {value}" for header, value in zip(headers, values))
