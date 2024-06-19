@@ -38,4 +38,5 @@ export enum CommandType {
   kubectl,
   popeye,
   cost,
+  helm
 }

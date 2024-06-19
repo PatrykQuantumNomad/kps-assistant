@@ -14,6 +14,8 @@ const BASE_URL_POPEYE =
   process.env.BASE_URL_POPEYE ?? "http://localhost:3000/command/popeye"
 const BASE_URL_COST =
   process.env.BASE_URL_COST ?? "http://localhost:3000/command/cost"
+  const BASE_URL_HELM =
+  process.env.BASE_URL_HELM ?? "http://localhost:3000/command/helm"
 
 /**
  * @function fetchResult
@@ -48,6 +50,10 @@ const fetchResult = async (
     }
     case CommandType.cost: {
       baseUrl = BASE_URL_COST
+      break
+    }
+    case CommandType.helm: {
+      baseUrl = BASE_URL_HELM
       break
     }
     default: {

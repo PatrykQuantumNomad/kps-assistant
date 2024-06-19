@@ -23,6 +23,7 @@ import gatewayHandler from "./api/gateway.js"
 import kubectlHandler from "./api/kubectl.js"
 import popeyeHandler from "./api/popeye.js"
 import costHandler from "./api/cost.js"
+import helmHandler from "./api/helm.js"
 
 import logger from './api/logger.js';
 
@@ -108,6 +109,7 @@ app.post("/api/gateway", gatewayHandler)
 app.post("/api/kubectl", kubectlHandler)
 app.post("/api/popeye", popeyeHandler)
 app.post("/api/cost", costHandler)
+app.post("/api/helm", helmHandler)
 
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {

@@ -45,6 +45,21 @@
         "required": ["command"],
         "type": "object"
       }
+    },
+    {
+      "url": "https://${_INGRESS_HOSTNAME}/api/helm",
+      "name": "executeHelm",
+      "description": "Executes Kubernetes Helm commands.",
+      "parameters": {
+        "properties": {
+          "command": {
+            "description": "Full Helm command to execute.",
+            "type": "string"
+          }
+        },
+        "required": ["command"],
+        "type": "object"
+      }
     }
   ],
   "author": "Patryk Golabek",
