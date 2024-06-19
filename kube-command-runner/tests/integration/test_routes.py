@@ -44,7 +44,7 @@ async def test_execute_kubectl_valid_command():
 
     assert response.status_code == 200
     assert response.json() == {
-        "result": "| metadata.name    | metadata.namespace   | spec.hostname    | spec.nodeName                                       | status.phase   | status.qosClass   |\n|:-----------------|:---------------------|:-----------------|:----------------------------------------------------|:---------------|:------------------|\n| postgresql-sso-0 | kubert-sso           | postgresql-sso-0 | gke-tc-tekstack-kps--tc-tekstack-kps--a7a2149f-x4h9 | Running        | Burstable         |"
+        "result": "```\nmetadata.name: postgresql-sso-0\nmetadata.namespace: kubert-sso\nspec.hostname: postgresql-sso-0\nspec.nodeName: gke-tc-tekstack-kps--tc-tekstack-kps--a7a2149f-x4h9\nstatus.phase: Running\nstatus.qosClass: Burstable\n```"
     }
 
 

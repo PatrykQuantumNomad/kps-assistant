@@ -180,6 +180,13 @@ class CommandProcessingService:
         "status.observedGeneration",
         "status.readyReplicas",
         "status.updatedReplicas",
+        "eventTime",
+        "firstTimestamp",
+        "involvedObject",
+        "reportingComponent",
+        "reportingInstance",
+        "source.component",
+        "source.host",
     }
 
     @classmethod
@@ -471,9 +478,14 @@ class CommandProcessingService:
         if len(lines) - 2 > 1:  # Subtracting header and delimiter lines
             return output
 
+        if lines[0] == "":
+            return output
+
         # Extract headers and values
         headers = [header.strip() for header in re.split(r"\s*\|\s*", lines[0])[1:-1]]
         values = [value.strip() for value in re.split(r"\s*\|\s*", lines[2])[1:-1]]
 
         # Format the row-based output
-        return "\n".join(f"{header}: {value}" for header, value in zip(headers, values))
+        result = "\n".join(f"{header}: {value}" for header, value in zip(headers, values))
+
+        return await cls.to_markdown(result)

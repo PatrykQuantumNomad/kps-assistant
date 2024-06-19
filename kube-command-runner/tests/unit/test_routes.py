@@ -44,7 +44,22 @@ def command_service_mock():
                     "src.runner.services.commands_service.CommandService.process_and_execute_command",
                     new_callable=AsyncMock,
                 ) as process_and_execute_command_mock:
-                    yield is_valid_command_mock, inspect_kubectl_command_mock, process_kubectl_command_mock, process_and_execute_command_mock
+                    with patch(
+                        "src.runner.services.commands_service.CommandProcessingService.process_bash",
+                        new_callable=AsyncMock,
+                    ) as process_bash_mock:
+                        with patch(
+                            "src.runner.services.commands_service.CommandProcessingService.process_single_markdown_result",
+                            new_callable=AsyncMock,
+                        ) as process_single_markdown_result_mock:
+                            yield (
+                                is_valid_command_mock,
+                                inspect_kubectl_command_mock,
+                                process_kubectl_command_mock,
+                                process_and_execute_command_mock,
+                                process_bash_mock,
+                                process_single_markdown_result_mock,
+                            )
 
 
 @pytest.mark.asyncio
@@ -55,6 +70,8 @@ async def test_execute_kubectl_valid_command(command_service_mock):
         inspect_kubectl_command_mock,
         ensure_output_yaml_mock,
         process_and_execute_command_mock,
+        process_bash_mock,
+        process_single_markdown_result_mock,
     ) = command_service_mock
 
     # Setup mocks
@@ -62,11 +79,13 @@ async def test_execute_kubectl_valid_command(command_service_mock):
     inspect_kubectl_command_mock.return_value = {"supports_output_flag": True}
     ensure_output_yaml_mock.return_value = "kubectl get pods -o yaml"
     process_and_execute_command_mock.return_value = '"mock": "test"'
+    process_bash_mock.return_value = "Processed bash output"
+    process_single_markdown_result_mock.return_value = "Processed markdown result"
 
     response = client.post("/command/kubectl", json={"command": "kubectl get pods"})
 
     assert response.status_code == 200
-    assert response.json() == {"result": "| mock   |\n|:-------|\n| test   |"}
+    assert response.json() == {"result": "Processed markdown result"}
 
 
 def test_execute_kubectl_invalid_command(command_service_mock):
