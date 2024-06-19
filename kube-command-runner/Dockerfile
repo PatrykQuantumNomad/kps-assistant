@@ -107,9 +107,8 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["pyth
 RUN groupadd -r ${group} -g ${gid} && \
     useradd -u ${uid} -l -r -g ${group} -s /bin/bash -c "Docker image user" ${user}
 
-RUN mkdir -p ${APP} ${HOME}/.config ${HOME}/.local/share && \
-    chown -R ${user}:${group} ${HOME}/.config ${HOME}/.local/share && \
-    chown -R ${user}:${group} ${APP} && \
+RUN mkdir -p ${APP} ${HOME}/.config ${HOME}/.local/share ${HOME}/.cache/helm/repository && \
+    chown -R ${user}:${group} ${APP} ${HOME}/.config ${HOME}/.local/share ${HOME}/.cache/helm && \
     rm -rf /tmp/* && chmod -R 1777 /tmp
 
 WORKDIR ${APP}
