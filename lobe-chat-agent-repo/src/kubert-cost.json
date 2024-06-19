@@ -13,7 +13,7 @@
     },
     "meta":{
         "avatar":"💲",
-        "backgroundColor":"#ffef5c",
+        "backgroundColor":"rgba(0,0,0,0)",
         "description":"Kubert agent that executes OpenCost commands.",
         "title":"Kubert - OpenCost",
         "tags":[
