@@ -148,7 +148,7 @@ class CommandProcessingService:
         result = {"is_allowed": False, "supports_output_flag": False}
 
         # Use regex to extract the main kubectl command
-        match = re.match(r"kubectl\s+(\w+)", command)
+        match = re.match(r"kubectl\s+([\w-]+)", command)
         if not match:
             return result
 
