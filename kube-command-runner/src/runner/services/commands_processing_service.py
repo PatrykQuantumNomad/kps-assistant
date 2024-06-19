@@ -22,6 +22,7 @@ class CommandProcessingService:
     COMMAND_REGISTRY: Dict[str, Tuple[str, List[int]]] = {
         "cost": (r"^kubectl cost\b", [0]),
         "kubectl": (r"^kubectl\b", [0]),
+        "helm": (r"^helm\b", [0]),
         "popeye": (r"^popeye\b", [0, 1]),
     }
 

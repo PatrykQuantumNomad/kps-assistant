@@ -29,6 +29,7 @@ RUN python3 -m pip install --user -r requirements.txt
 # Set default values for kubectl and popeye versions and architecture
 ARG KUBECTL_VERSION=v1.27.14
 ARG POPEYE_VERSION=v0.21.3
+ARG HELM_VERSION=v3.13.3
 ARG ARCH=amd64
 
 # Install kubectl
@@ -40,6 +41,12 @@ RUN curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kub
 RUN curl -LO "https://github.com/derailed/popeye/releases/download/${POPEYE_VERSION}/popeye_Linux_${ARCH}.tar.gz" && \
     tar -xzf popeye_Linux_${ARCH}.tar.gz -C /usr/local/bin && \
     rm popeye_Linux_${ARCH}.tar.gz
+
+# Install Helm
+RUN curl -LO "https://get.helm.sh/helm-${HELM_VERSION}-linux-${ARCH}.tar.gz" && \
+    tar -zxvf helm-${HELM_VERSION}-linux-${ARCH}.tar.gz && \
+    mv linux-${ARCH}/helm /usr/local/bin/helm && \
+    rm -rf linux-${ARCH} helm-${HELM_VERSION}-linux-${ARCH}.tar.gz
 
 # Install Krew
 RUN set -x; \
@@ -56,6 +63,7 @@ ENV PATH="/usr/local/krew/bin:$PATH"
 # Verify installations
 RUN kubectl version --client
 RUN popeye version
+RUN helm version
 RUN kubectl krew version
 
 # --- New Stage: Final Image ---
@@ -76,7 +84,7 @@ ARG uid=10001
 ARG gid=10000
 
 # Install git in the final stage
-RUN apt-get update && apt-get install -y --no-install-recommends git && \
+RUN apt-get update && apt-get install -y --no-install-recommends git curl && \
     rm -rf /var/lib/apt/lists/*
 
 # Set environment variables
@@ -107,6 +115,7 @@ COPY --from=builder --chown=${user}:${group} /root/.local ${HOME}/.local
 # Copy kubectl and popeye from builder stage
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/popeye /usr/local/bin/popeye
+COPY --from=builder --chown=${user}:${group} /usr/local/bin/helm /usr/local/bin/helm
 COPY --from=builder --chown=${user}:${group} /usr/local/krew /usr/local/krew
 
 # update permissions 
@@ -131,6 +140,7 @@ USER ${uid}:${gid}
 # Verify installations in the final image
 RUN kubectl version --client
 RUN popeye version
+RUN helm version
 
 # Install the cost plugin
 RUN kubectl krew update && kubectl krew install cost
