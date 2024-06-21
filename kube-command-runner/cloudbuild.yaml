@@ -7,12 +7,12 @@ steps:
     env:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
-      - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
-      - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
-      - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
+      #- '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
+      #- '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
+      #- '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
       - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
-      - '_PLUGIN_HOSTNAME=${_PLUGIN_HOSTNAME}'
+      #- '_PLUGIN_HOSTNAME=${_PLUGIN_HOSTNAME}'
     dir: "kube-command-runner/helm"
 
   # Step 2: Build the Docker image
@@ -51,8 +51,8 @@ steps:
       - 'USE_INTERNAL_IP=true'
     dir: "kube-command-runner/helm"
 substitutions:
-  _INGRESS_HOSTNAME: runner.kubert.tekstackapps.com
-  _PLUGIN_HOSTNAME: plugin-runner.kubert.tekstackapps.com
+  #_INGRESS_HOSTNAME: runner.kubert.tekstackapps.com
+  #_PLUGIN_HOSTNAME: plugin-runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.10
