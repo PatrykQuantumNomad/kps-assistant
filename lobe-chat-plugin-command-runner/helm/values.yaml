@@ -64,13 +64,13 @@ livenessProbe:
   timeoutSeconds: 5
 extraEnvVars:
   - name: BASE_URL_KUBECTL
-    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
+    value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
   - name: BASE_URL_POPEYE
-    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/popeye"
+    value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/popeye"
   - name: BASE_URL_COST
-    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/cost"
+    value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/cost"
   - name: BASE_URL_HELM
-    value: "https://${_COMMAND_RUNNER_HOSTNAME}/command/helm"
+    value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/helm"
   - name: LOG_LEVEL
     value: "debug"
   - name: PROBE_PORT

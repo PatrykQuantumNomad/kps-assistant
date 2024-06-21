@@ -106,10 +106,6 @@ app.use(express.static(path.join(__dirname, "..", "public")))
 
 // API endpoints
 app.post("/api/gateway", gatewayHandler)
-app.post("/api/kubectl", kubectlHandler)
-app.post("/api/popeye", popeyeHandler)
-app.post("/api/cost", costHandler)
-app.post("/api/helm", helmHandler)
 
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {

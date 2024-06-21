@@ -49,7 +49,7 @@ steps:
     dir: "lobe-chat-plugin-command-runner/helm"
 substitutions:
   _INGRESS_HOSTNAME: plugin-runner.kubert.tekstackapps.com
-  _COMMAND_RUNNER_HOSTNAME: runner.kubert.tekstackapps.com
+  _COMMAND_RUNNER_HOSTNAME: command-runner-workload-app.kps-assistant.svc.cluster.local:8080
   _LOBECHAT_HOSTNAME: ai.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app

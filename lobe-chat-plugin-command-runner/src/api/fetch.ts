@@ -8,14 +8,28 @@
 
 import { CommandType, RequestData, ResponseData } from "./type.js"
 
-const BASE_URL_KUBECTL =
-  process.env.BASE_URL_KUBECTL ?? "http://localhost:3000/command/kubectl"
-const BASE_URL_POPEYE =
-  process.env.BASE_URL_POPEYE ?? "http://localhost:3000/command/popeye"
-const BASE_URL_COST =
-  process.env.BASE_URL_COST ?? "http://localhost:3000/command/cost"
-  const BASE_URL_HELM =
-  process.env.BASE_URL_HELM ?? "http://localhost:3000/command/helm"
+/**
+ * Function to get an environment variable or throw an error if it is not set.
+ * @param {string} varName - The name of the environment variable.
+ * @returns {string} - The value of the environment variable.
+ * @throws Will throw an error if the environment variable is not set.
+ */
+const getEnvVar = (varName: string): string => {
+  const value = process.env[varName]
+  if (!value) {
+    throw new Error(`Environment variable ${varName} is not set`)
+  }
+  return value
+}
+
+// Define the base URLs using Kubernetes service names in a mapping object
+// eslint-disable-next-line no-unused-vars
+const BASE_URLS: { [_ in CommandType]: string } = {
+  [CommandType.kubectl]: getEnvVar('BASE_URL_KUBECTL'),
+  [CommandType.popeye]: getEnvVar('BASE_URL_POPEYE'),
+  [CommandType.cost]: getEnvVar('BASE_URL_COST'),
+  [CommandType.helm]: getEnvVar('BASE_URL_HELM')
+}
 
 /**
  * @function fetchResult
@@ -36,30 +50,12 @@ const fetchResult = async (
   type: CommandType,
   command: RequestData
 ): Promise<string> => {
-  let baseUrl: string
-
-  // Determine the appropriate base URL based on the command type
-  switch (type) {
-    case CommandType.popeye: {
-      baseUrl = BASE_URL_POPEYE
-      break
-    }
-    case CommandType.kubectl: {
-      baseUrl = BASE_URL_KUBECTL
-      break
-    }
-    case CommandType.cost: {
-      baseUrl = BASE_URL_COST
-      break
-    }
-    case CommandType.helm: {
-      baseUrl = BASE_URL_HELM
-      break
-    }
-    default: {
-      // Throw an error if the command type is unsupported
-      throw new Error(`Unsupported command type: ${type}`)
-    }
+  
+  // Determine the appropriate base URL based on the command type using the mapping object
+  const baseUrl = BASE_URLS[type]
+  if (!baseUrl) {
+    // Throw an error if the command type is unsupported
+    throw new Error(`Unsupported command type: ${type}`)
   }
 
   // Make the POST request to the microservice
