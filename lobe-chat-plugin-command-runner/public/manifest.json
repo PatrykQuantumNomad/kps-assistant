@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
   "api": [
     {
-      "url": "",
+      "url": "https://notusedforsecurityreasons.com",
       "name": "executeKubectl",
       "description": "Executes Kubernetes kubectl commands.",
       "parameters": {
@@ -17,7 +17,7 @@
       }
     },
     {
-      "url": "",
+      "url": "https://notusedforsecurityreasons.com",
       "name": "executePopeye",
       "description": "Executes Kubernetes popeye commands.",
       "parameters": {
@@ -32,7 +32,7 @@
       }
     },
     {
-      "url": "",
+      "url": "https://notusedforsecurityreasons.com",
       "name": "executeCost",
       "description": "Executes Kubernetes cost commands.",
       "parameters": {
@@ -47,7 +47,7 @@
       }
     },
     {
-      "url": "",
+      "url": "https://notusedforsecurityreasons.com",
       "name": "executeHelm",
       "description": "Executes Kubernetes Helm commands.",
       "parameters": {
