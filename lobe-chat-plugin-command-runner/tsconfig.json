@@ -2,13 +2,14 @@
   "compilerOptions": {
     /* Base Options: */
     "skipLibCheck": true, //Skip node_modules type checking
-    "target": "es2022", //Compile target
-    "lib": ["es2022"], //Tell TypeScript what built-in types to include
-
+    "target": "esnext", //Compile target
+    "lib": ["esnext"], //Tell TypeScript what built-in types to include
+    "forceConsistentCasingInFileNames": true,
+    
     /* Module system: */
     "esModuleInterop": true,
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Node",
 
     /* Import options: */
     "allowJs": true, //Allow import .js
@@ -21,12 +22,13 @@
     "noImplicitAny": false,
 
     /* Directory */
-    "outDir": "dist",
-    "rootDir": "./src",
-    "baseUrl": "./src",
+    "outDir": "./dist",    
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["*"]
+      "@src/*": ["src/*"]
     }
   },
-  "include": ["src/**/*"]
+  "include": ["src/custom.d.ts","src/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "dist"],
+  "compileOnSave": true,
 }

@@ -7,8 +7,36 @@
       "request": "launch",
       "command": "npm run dev",
       "env": {
-        "LOG_LEVEL": "debug"
+        "LOG_LEVEL": "debug",
+        "BASE_URL_KUBECTL": "http://localhost:3000/command/kubectl",
+        "BASE_URL_POPEYE": "http://localhost:3000/command/popeye",
+        "BASE_URL_COST": "http://localhost:3000/command/cost",
+        "BASE_URL_HELM": "http://localhost:3000/command/helm",
       }
+    },
+    {
+      "name": "Debug Jest Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/.bin/jest",
+      "args": [
+        "--runInBand",
+        "--config",
+        "${workspaceFolder}/jest.config.ts",
+        "--detectOpenHandles"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--experimental-vm-modules",
+      },
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "runtimeArgs": [
+        "--inspect-brk"
+      ],
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     }
   ]
 }

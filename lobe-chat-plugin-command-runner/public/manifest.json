@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
   "api": [
     {
-      "url": "https://${_INGRESS_HOSTNAME}/api/kubectl",
+      "url": "",
       "name": "executeKubectl",
       "description": "Executes Kubernetes kubectl commands.",
       "parameters": {
@@ -17,7 +17,7 @@
       }
     },
     {
-      "url": "https://${_INGRESS_HOSTNAME}/api/popeye",
+      "url": "",
       "name": "executePopeye",
       "description": "Executes Kubernetes popeye commands.",
       "parameters": {
@@ -32,7 +32,7 @@
       }
     },
     {
-      "url": "https://${_INGRESS_HOSTNAME}/api/cost",
+      "url": "",
       "name": "executeCost",
       "description": "Executes Kubernetes cost commands.",
       "parameters": {
@@ -47,7 +47,7 @@
       }
     },
     {
-      "url": "https://${_INGRESS_HOSTNAME}/api/helm",
+      "url": "",
       "name": "executeHelm",
       "description": "Executes Kubernetes Helm commands.",
       "parameters": {
