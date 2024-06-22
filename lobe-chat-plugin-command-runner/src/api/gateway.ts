@@ -7,9 +7,9 @@
  */
 
 import { Request, Response, } from "express"
-import logger from "./logger"
-import { API, ApiError } from "./type"
-import fetchResult from "./fetch"
+import logger from "./logger.js"
+import { API, ApiError } from "./type.js"
+import fetchResult from "./fetch.js"
 
 /**
  * API gateway handler for executing commands based on the request payload.

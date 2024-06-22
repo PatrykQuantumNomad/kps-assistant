@@ -14,7 +14,7 @@ import cors, { CorsOptions } from 'cors';
 import compression from 'compression';
 import helmet from 'helmet';
 import { v4 as uuidv4 } from 'uuid';
-import logger from './api/logger';
+import logger from './api/logger.js';
 
 /**
  * Sets up middlewares for the Express application.

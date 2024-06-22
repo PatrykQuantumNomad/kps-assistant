@@ -6,7 +6,7 @@
  * @copyright 2024 Translucent Computing Inc
  */
 
-import { RequestData, ResponseData, ApiError } from "./type"
+import { RequestData, ResponseData, ApiError } from "./type.js"
 
 /**
  * @function fetchResult

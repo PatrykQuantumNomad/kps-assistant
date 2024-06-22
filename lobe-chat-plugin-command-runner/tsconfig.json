@@ -28,7 +28,7 @@
       "@src/*": ["src/*"]
     }
   },
-  "include": ["src/custom.d.ts","src/**/*.ts", "tests/**/*.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"],
   "compileOnSave": true,
 }

@@ -9,7 +9,7 @@
  * @copyright 2024 Translucent Computing Inc
  */
 import { Request, Response, NextFunction } from 'express';
-import logger from './api/logger';
+import logger from './api/logger.js';
 
 /**
  * Error handling middleware for the ExpressJS application.
