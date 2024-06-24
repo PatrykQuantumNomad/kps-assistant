@@ -10,15 +10,15 @@
  */
 
 import express from "express"
-import { setupMiddlewares } from "./middlewares.js";
-import { setupRoutes } from "./routes.js";
-import { errorHandler } from "./errorHandler.js";
+import { setupMiddlewares } from "./middleware/middlewares.js";
+import { setupRoutes } from "./routes/routes.js";
+import { errorHandler } from "./utils/errorHandler.js";
 import {
   createLightship, ConfigurationInput, Lightship
 } from 'lightship';
 import { PORT, PROBE_PORT, HOSTNAME, IS_KUBE } from "./config.js";
 import path from 'path'
-import logger from './api/logger.js';
+import logger from './utils/logger.js';
 
 // Create Express application
 const app = express()

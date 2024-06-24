@@ -7,9 +7,11 @@
  */
 
 import { Request, Response, } from "express"
-import logger from "./logger.js"
-import { API, ApiError } from "./type.js"
+import logger from "../utils/logger.js"
+import { API } from "../utils/type.js"
+import { ApiError } from "../utils/errors.js"
 import fetchResult from "./fetch.js"
+import { validateAndDecodeToken } from '../utils/tokenUtils.js';
 
 /**
  * API gateway handler for executing commands based on the request payload.
@@ -21,8 +23,23 @@ export default async (req: Request, res: Response) => {
   try {
     // Log the incoming request
     logger.debug(
-      `[RequestID: ${req.requestId}] Incoming ${req.method} request to ${req.url} with header: ${JSON.stringify(req.headers)}, body: ${JSON.stringify(req.body)}`
+      `[RequestID: ${req.requestId}]`
     )
+
+    // Retrieve the security header
+    const authHeader = req.headers["x-lobe-chat-auth"];
+    if (!authHeader) {
+      logger.error(`[RequestID: ${req.requestId}]: Missing security header: x-lobe-chat-auth`)
+      throw new ApiError(401, "Missing security header");
+    }
+
+    // Validate and decode the token
+    if (!process.env.KUBERT_KEYCLOAK_CLIENT) {
+      logger.error(`[RequestID: ${req.requestId}]: Client Not provided.`)
+      throw new ApiError(401, "Client Not provided.")
+    }
+
+    validateAndDecodeToken(authHeader as string, process.env.KUBERT_KEYCLOAK_CLIENT);
 
     // Parse the request payload
     const { apiName, arguments: args } = req.body
@@ -31,7 +48,12 @@ export default async (req: Request, res: Response) => {
       parsedArgs = JSON.parse(args);
     } catch (error) {
       throw new ApiError(400, 'Invalid JSON in arguments');
-    }   
+    }
+
+    // Check for empty parsed arguments
+    if (!parsedArgs || Object.keys(parsedArgs).length === 0) {
+      throw new ApiError(400, "Missing required command in arguments");
+    }
 
     const { command } = parsedArgs;
     const api = API[apiName as keyof typeof API]

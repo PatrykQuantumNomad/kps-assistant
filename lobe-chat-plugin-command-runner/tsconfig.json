@@ -1,32 +1,25 @@
 {
   "compilerOptions": {
-    /* Base Options: */
     "skipLibCheck": true, //Skip node_modules type checking
     "target": "esnext", //Compile target
     "lib": ["esnext"], //Tell TypeScript what built-in types to include
     "forceConsistentCasingInFileNames": true,
-    
-    /* Module system: */
     "esModuleInterop": true,
     "module": "ESNext",
     "moduleResolution": "Node",
-
-    /* Import options: */
     "allowJs": true, //Allow import .js
     "resolveJsonModule": true, //Allow import .json
     "allowSyntheticDefaultImports": true,
-
-    /* Strictness: */
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitAny": false,
-
-    /* Directory */
     "outDir": "./dist",    
     "baseUrl": ".",
     "paths": {
       "@src/*": ["src/*"]
-    }
+    },
+    "typeRoots": ["./node_modules/@types"],
+    "types": ["node", "vitest/globals"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"],

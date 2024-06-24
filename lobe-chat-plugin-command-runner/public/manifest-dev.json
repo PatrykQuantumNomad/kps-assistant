@@ -66,7 +66,7 @@
   "createdAt": "2024-06-04",
   "gateway": "http://localhost:3400/api/gateway",
   "homepage": "",
-  "identifier": "kubert-command-runner",
+  "identifier": "kubert-command-runner-dev",
   "meta": {
     "avatar": "🚀",
     "tags": ["Kubert","DevOps","Kubernetes"],

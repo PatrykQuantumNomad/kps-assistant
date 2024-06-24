@@ -11,8 +11,8 @@
  */
 import express, { Request, Response, NextFunction } from 'express';
 import { body } from 'express-validator';
-import gatewayHandler from './api/gateway.js';
-import { validate } from './validate.js';
+import gatewayHandler from '../api/gateway.js';
+import { validate } from '../utils/validate.js';
 
 /**
  * Sets up the routes for the Express application.
