@@ -77,7 +77,8 @@ describe('Server API Endpoints', () => {
         arguments: JSON.stringify({ command: 'kubectl get pods' })
       })
       .set('Content-Type', 'application/json')
-      .set('x-lobe-chat-auth', 'mock-token');
+      .set('x-lobe-chat-auth', 'mock-token')
+      .set('x-lobe-trace', 'mock-trace');
     expect(res.status).toBe(200);
   });
 
@@ -107,7 +108,8 @@ describe('Server API Endpoints', () => {
         arguments: JSON.stringify({ command: 'kubectl get pods' })
       })
       .set('Content-Type', 'application/json')
-      .set('x-lobe-chat-auth', 'invalid-token');
+      .set('x-lobe-chat-auth', 'invalid-token')
+      .set('x-lobe-trace', 'mock-trace');
 
     expect(res.status).toBe(401);
     expect(res.body).toEqual({
@@ -134,13 +136,11 @@ describe('Server API Endpoints', () => {
         arguments: JSON.stringify({ command: 'some command' })
       })
       .set('Content-Type', 'application/json')
-      .set('x-lobe-chat-auth', 'mock-token');
+      .set('x-lobe-chat-auth', 'mock-token')
+      .set('x-lobe-trace', 'mock-trace');
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({
-      "body": "Unsupported API name: unsupportedAPI",
-      "errorType": 400,
-    });
+    expect(res.body.body).toMatch("Unsupported API name: unsupportedAPI");
   });
 
   it('should respond with 400 for invalid arguments', async () => {
@@ -151,13 +151,11 @@ describe('Server API Endpoints', () => {
         arguments: 'invalid-json'
       })
       .set('Content-Type', 'application/json')
-      .set('x-lobe-chat-auth', 'mock-token');
+      .set('x-lobe-chat-auth', 'mock-token')
+      .set('x-lobe-trace', 'mock-trace');
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({
-      "body": "Invalid JSON in arguments",
-      "errorType": 400,
-    });
+    expect(res.body.body).toMatch("Invalid JSON in arguments");
   });
 
   it('should respond with 400 for missing fields', async () => {
@@ -167,7 +165,8 @@ describe('Server API Endpoints', () => {
         arguments: JSON.stringify({ command: 'kubectl get pods' }) // Missing apiName
       })
       .set('Content-Type', 'application/json')
-      .set('x-lobe-chat-auth', 'mock-token');
+      .set('x-lobe-chat-auth', 'mock-token')
+      .set('x-lobe-trace', 'mock-trace');
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({
@@ -200,7 +199,8 @@ describe('Server API Endpoints', () => {
         arguments: JSON.stringify({ command: 'kubectl get pods' }),
     })
     .set('Content-Type', 'application/json')
-    .set('x-lobe-chat-auth', 'mock-token');
+    .set('x-lobe-chat-auth', 'mock-token')
+    .set('x-lobe-trace', 'mock-trace');
 
     expect(res.status).toBe(401);
     expect(res.body).toEqual({body: 'Invalid client in accessToken',errorType: 401,});

@@ -15,13 +15,15 @@ import { ApiError } from "../utils/errors.js"
  *
  * @param {string} apiURL - The endpoint used to execute the command.
  * @param {RequestData} command - The command to be executed by the microservice.
+ * @param {Record<string, string>} headers - The headers to include in the request.
  * @returns {Promise<string>} - A promise that resolves to the result of the command execution.
  *
  * @throws {ApiError} Will throw an error if the command type is unsupported, if the request fails, or if the response format is invalid.
  */
 const fetchResult = async (
   apiURL: string,
-  command: RequestData
+  command: RequestData,
+  headers: Record<string, string>
 ): Promise<string> => {
   
   if (!apiURL) {    
@@ -32,6 +34,7 @@ const fetchResult = async (
   const response = await fetch(apiURL, {
     body: JSON.stringify(command),
     headers: {
+      ...headers,
       "Content-Type": "application/json",
     },
     method: "POST",

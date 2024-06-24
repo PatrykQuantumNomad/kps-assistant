@@ -21,21 +21,24 @@ import { validateAndDecodeToken } from '../utils/tokenUtils.js';
  */
 export default async (req: Request, res: Response) => {
   try {
+    // Retrieve the trace header
+    const traceHeader = req.headers["x-lobe-trace"];
+
     // Log the incoming request
     logger.debug(
-      `[RequestID: ${req.requestId}]`
+      `[RequestID: ${req.requestId}], [TraceID]: ${traceHeader}`
     )
 
     // Retrieve the security header
     const authHeader = req.headers["x-lobe-chat-auth"];
     if (!authHeader) {
-      logger.error(`[RequestID: ${req.requestId}]: Missing security header: x-lobe-chat-auth`)
+      logger.error(`[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Missing security header: x-lobe-chat-auth`)
       throw new ApiError(401, "Missing security header");
     }
 
     // Validate and decode the token
     if (!process.env.KUBERT_KEYCLOAK_CLIENT) {
-      logger.error(`[RequestID: ${req.requestId}]: Client Not provided.`)
+      logger.error(`[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Client Not provided.`)
       throw new ApiError(401, "Client Not provided.")
     }
 
@@ -47,29 +50,35 @@ export default async (req: Request, res: Response) => {
     try {
       parsedArgs = JSON.parse(args);
     } catch (error) {
-      throw new ApiError(400, 'Invalid JSON in arguments');
+      throw new ApiError(400, '[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Invalid JSON in arguments');
     }
 
     // Check for empty parsed arguments
     if (!parsedArgs || Object.keys(parsedArgs).length === 0) {
-      throw new ApiError(400, "Missing required command in arguments");
+      throw new ApiError(400, "[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Missing required command in arguments");
     }
 
     const { command } = parsedArgs;
     const api = API[apiName as keyof typeof API]
 
     if (!api) {
-      throw new ApiError(400, `Unsupported API name: ${apiName}`)
+      throw new ApiError(400, `[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Unsupported API name: ${apiName}`)
     }
 
     const apiURL = process.env[api];
 
     if (!apiURL) {    
-      throw new Error(`Invalid API URL: ${apiURL}`)
+      throw new Error(`[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Invalid API URL: ${apiURL}`)
     }
   
+    // Pass the secure headers along with the command
+    const secureHeaders = {
+      "x-lobe-chat-auth": authHeader,
+      "x-lobe-trace": traceHeader
+    };
+
     // Make the API request
-    const apiResponse = await fetchResult(apiURL, {command})
+    const apiResponse = await fetchResult(apiURL, {command}, secureHeaders)
 
     // Return the API response with appropriate Content-Type header
     res
@@ -78,10 +87,10 @@ export default async (req: Request, res: Response) => {
     res.send(apiResponse)
   } catch (error) {
     if (error instanceof ApiError) {
-      logger.error(`API Error: ${error.message}`)
+      logger.error(`[RequestID: ${req.requestId}], API Error: ${error.message}`)
       res.status(error.status).send({ body: error.message, errorType: error.status })
     } else {
-      logger.error("Internal Server Error:", error)
+      logger.error("[RequestID: ${req.requestId}], Internal Server Error:", error)
       res.status(500).send({
         body: "Internal Server Error",
         errorType: "PluginGatewayError",

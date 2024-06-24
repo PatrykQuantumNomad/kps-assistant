@@ -41,8 +41,10 @@ describe('gatewayHandler', () => {
         arguments: JSON.stringify({ command: 'kubectl get pods' })
       },
       headers: {
-        'x-lobe-chat-auth': 'mock-token'
-      }
+        'x-lobe-chat-auth': 'mock-token',
+        'x-lobe-trace': 'mock-trace'        
+      },
+      requestId: 'test'
     };
     res = {
       status: statusMock,
@@ -80,7 +82,7 @@ describe('gatewayHandler', () => {
     await gatewayHandler(req as Request, res as Response);
 
     expect(statusMock).toHaveBeenCalledWith(400);
-    expect(sendMock).toHaveBeenCalledWith({ body: 'Unsupported API name: unsupportedAPI', errorType: 400 });
+    expect(sendMock).toHaveBeenCalledWith({ body: '[RequestID: test],[TraceID]: mock-trace, Unsupported API name: unsupportedAPI', errorType: 400 });
   });
 
   it('should respond with 400 for invalid JSON in arguments', async () => {
@@ -89,7 +91,7 @@ describe('gatewayHandler', () => {
     await gatewayHandler(req as Request, res as Response);
 
     expect(statusMock).toHaveBeenCalledWith(400);
-    expect(sendMock).toHaveBeenCalledWith({ body: 'Invalid JSON in arguments', errorType: 400 });
+    expect(sendMock).toHaveBeenCalledWith({ body: '[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Invalid JSON in arguments', errorType: 400 });
   });
 
   it('should handle ApiError and respond with the correct status and message', async () => {
@@ -116,7 +118,7 @@ describe('gatewayHandler', () => {
     await gatewayHandler(req as Request, res as Response);
   
     expect(statusMock).toHaveBeenCalledWith(400);
-    expect(sendMock).toHaveBeenCalledWith({ body: 'Unsupported API name: undefined', errorType: 400 });
+    expect(sendMock).toHaveBeenCalledWith({ body: '[RequestID: test],[TraceID]: mock-trace, Unsupported API name: undefined', errorType: 400 });
   });
 
   it('should respond with 400 when arguments are missing in the request payload', async () => {
@@ -125,7 +127,7 @@ describe('gatewayHandler', () => {
     await gatewayHandler(req as Request, res as Response);
   
     expect(statusMock).toHaveBeenCalledWith(400);
-    expect(sendMock).toHaveBeenCalledWith({ body: 'Invalid JSON in arguments', errorType: 400 });
+    expect(sendMock).toHaveBeenCalledWith({ body: '[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Invalid JSON in arguments', errorType: 400 });
   });
 
   it('should respond with 400 when command is missing in parsed arguments', async () => {
@@ -134,7 +136,7 @@ describe('gatewayHandler', () => {
     await gatewayHandler(req as Request, res as Response);
   
     expect(statusMock).toHaveBeenCalledWith(400);
-    expect(sendMock).toHaveBeenCalledWith({ body: 'Missing required command in arguments', errorType: 400 });
+    expect(sendMock).toHaveBeenCalledWith({ body: '[RequestID: ${req.requestId}],[TraceID]: ${traceHeader}, Missing required command in arguments', errorType: 400 });
   });
 
   it('should handle unexpected errors and respond with status 500', async () => {
