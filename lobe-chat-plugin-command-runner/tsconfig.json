@@ -19,7 +19,7 @@
       "@src/*": ["src/*"]
     },
     "typeRoots": ["./node_modules/@types"],
-    "types": ["node", "vitest/globals"]
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "dist"],

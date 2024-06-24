@@ -147,7 +147,9 @@ describe('gatewayHandler', () => {
   });
 
   it('should respond with 401 if x-lobe-chat-auth header is missing', async () => {
-    delete req.headers['x-lobe-chat-auth'];
+    if (req.headers) {
+      delete req.headers['x-lobe-chat-auth'];
+    }
 
     await gatewayHandler(req as Request, res as Response);
 
