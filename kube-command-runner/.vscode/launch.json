@@ -1,6 +1,7 @@
 {
     "version": "0.2.0",
     "configurations": [
+        
         {
             "name": "Debug Unit Test",
             "type": "debugpy",
@@ -15,7 +16,7 @@
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/run.py",
-            "console": "integratedTerminal",
+            "console": "integratedTerminal",            
             "env": {
                 "PYTHONPATH": "${workspaceFolder}",
                 "HTTPS_PROXY": "localhost:8888"

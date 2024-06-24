@@ -20,19 +20,19 @@ pyenv install 3.9.12
 Use pyenv to create new venv
 
 ```bash
-pyenv virtualenv 3.9.12 runner
+pyenv virtualenv 3.9.12 kubert-tools
 ```
 
 Activate the new venv
 
 ```bash
-pyenv activate runner
+pyenv activate kubert-tools
 ```
 
 Set the pyenv version as local for this directory
 
 ```bash
-pyenv local runner
+pyenv local kubert-tools
 ```
 
 ## Install libs
