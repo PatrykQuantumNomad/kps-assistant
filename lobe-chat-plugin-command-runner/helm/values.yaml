@@ -75,3 +75,5 @@ extraEnvVars:
     value: "debug"
   - name: PROBE_PORT
     value: "3200"
+  - name: "KUBERT_KEYCLOAK_CLIENT"
+    value: "lobechat"
