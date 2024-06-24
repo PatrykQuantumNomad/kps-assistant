@@ -1,9 +1,12 @@
 {
     "cSpell.words": [
+        "autoscale",
         "fastapi",
+        "kustomize",
         "pydantic",
         "starlette",
         "tekstack",
+        "uncordon",
         "uvicorn"
     ],
     "editor.cursorStyle": "block-outline",

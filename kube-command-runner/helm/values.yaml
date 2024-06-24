@@ -53,6 +53,8 @@ extraEnvVars:
     value: "opencost"
   - name: KUBECOST_NAMESPACE
     value: "kubert-observability"
+  - name: keycloak_client
+    value: "lobechat"
 resources:
   limits:
     cpu: "300m"

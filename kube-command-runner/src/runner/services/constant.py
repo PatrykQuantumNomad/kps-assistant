@@ -1,53 +1,423 @@
-# Define allowed and disallowed commands
-# This dictionary combines both the allowed commands and their support for the -o yaml flag.
-ALLOWED_COMMANDS = {
-    "get": True,  # Display one or many resources
-    "create": True,  # Create a resource from a file or from stdin
-    "delete": True,  # Delete resources by file names, stdin, resources and names, or by resources and label selector
-    "scale": True,  # Set a new size for a deployment, replica set, or replication controller
-    "autoscale": True,  # Auto-scale a deployment, replica set, stateful set, or replication controller
-    "events": True,  # List events
-    "patch": True,  # Update fields of a resource
-    "replace": True,  # Replace a resource by file name or stdin
-    "label": True,  # Update the labels on a resource
-    "annotate": True,  # Update the annotations on a resource
-    "version": True,  # Print the client and server version information
-    "describe": False,  # Show details of a specific resource or group of resources
-    "explain": False,  # Get documentation for a resource
-    "cluster-info": False,  # Display cluster information
-    "top": False,  # Display resource (CPU/memory) usage
-    "logs": False,  # Print the logs for a container in a pod
-    "auth": False,  # Inspect authorization
-    "api-resources": False,  # Print the supported API resources on the server
-    "api-versions": False,  # Print the supported API versions on the server, in the form of "group/version"
+"""
+Commands supported by the system and fields to trim for output.
+
+Author: Patryk Golabek
+Company: Translucent Computing Inc.
+Copyright: 2024 Translucent Computing Inc.
+"""
+
+from typing import Any, Dict
+
+# Combined command dictionary
+COMMANDS: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "kubectl": {
+        "get": {
+            "regex": r"^kubectl get\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Display one or many resources",
+        },
+        "create": {
+            "regex": r"^kubectl create\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Create a resource from a file or from stdin",
+        },
+        "delete": {
+            "regex": r"^kubectl delete\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Delete resources by file names, stdin, resources and names, or by resources and label selector",
+        },
+        "scale": {
+            "regex": r"^kubectl scale\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Set a new size for a deployment, replica set, or replication controller",
+        },
+        "autoscale": {
+            "regex": r"^kubectl autoscale\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Auto-scale a deployment, replica set, stateful set, or replication controller",
+        },
+        "events": {
+            "regex": r"^kubectl events\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "List events",
+        },
+        "patch": {
+            "regex": r"^kubectl patch\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Update fields of a resource",
+        },
+        "replace": {
+            "regex": r"^kubectl replace\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Replace a resource by file name or stdin",
+        },
+        "label": {
+            "regex": r"^kubectl label\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Update the labels on a resource",
+        },
+        "annotate": {
+            "regex": r"^kubectl annotate\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Update the annotations on a resource",
+        },
+        "version": {
+            "regex": r"^kubectl version\b",
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Print the client and server version information",
+        },
+        "describe": {
+            "regex": r"^kubectl describe\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Show details of a specific resource or group of resources",
+        },
+        "explain": {
+            "regex": r"^kubectl explain\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Get documentation for a resource",
+        },
+        "cluster-info": {
+            "regex": r"^kubectl cluster-info\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Display cluster information",
+        },
+        "top": {
+            "regex": r"^kubectl top\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Display resource (CPU/memory) usage",
+        },
+        "logs": {
+            "regex": r"^kubectl logs\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Print the logs for a container in a pod",
+        },
+        "auth": {
+            "regex": r"^kubectl auth\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Inspect authorization",
+        },
+        "api-resources": {
+            "regex": r"^kubectl api-resources\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Print the supported API resources on the server",
+        },
+        "api-versions": {
+            "regex": r"^kubectl api-versions\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-kubectl-view", "kubert-assistant-kubectl-admin"],
+            "allowed": True,
+            "description": "Print the supported API versions on the server, in the form of group/version",
+        },
+        "kustomize": {
+            "regex": r"^kubectl kustomize\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Build a kustomization target from a directory or URL",
+        },
+        "drain": {
+            "regex": r"^kubectl drain\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Drain node in preparation for maintenance",
+        },
+        "cordon": {
+            "regex": r"^kubectl cordon\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Mark node as unschedulable",
+        },
+        "uncordon": {
+            "regex": r"^kubectl uncordon\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Mark node as schedulable",
+        },
+        "certificate": {
+            "regex": r"^kubectl certificate\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Modify certificate resources",
+        },
+        "taint": {
+            "regex": r"^kubectl taint\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Update the taints on one or more nodes",
+        },
+        "expose": {
+            "regex": r"^kubectl expose\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Take a replication controller, service, deployment or pod and expose it as a new Kubernetes service",
+        },
+        "attach": {
+            "regex": r"^kubectl attach\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Attach to a running container",
+        },
+        "exec": {
+            "regex": r"^kubectl exec\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Execute a command in a container",
+        },
+        "proxy": {
+            "regex": r"^kubectl proxy\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Run a proxy to the Kubernetes API server",
+        },
+        "port-forward": {
+            "regex": r"^kubectl port-forward\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Forward one or more local ports to a pod",
+        },
+        "run": {
+            "regex": r"^kubectl run\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Run a particular image on the cluster",
+        },
+        "set": {
+            "regex": r"^kubectl set\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Set specific features on objects",
+        },
+        "edit": {
+            "regex": r"^kubectl edit\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Edit a resource on the server",
+        },
+        "rollout": {
+            "regex": r"^kubectl rollout\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Manage the rollout of a resource",
+        },
+        "cp": {
+            "regex": r"^kubectl cp\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Copy files and directories to and from containers",
+        },
+        "debug": {
+            "regex": r"^kubectl debug\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Create debugging sessions for troubleshooting workloads and nodes",
+        },
+        "diff": {
+            "regex": r"^kubectl diff\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Diff the live version against a would-be applied version",
+        },
+        "apply": {
+            "regex": r"^kubectl apply\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Apply a configuration to a resource by file name or stdin",
+        },
+        "wait": {
+            "regex": r"^kubectl wait\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Wait for a specific condition on one or many resources",
+        },
+        "completion": {
+            "regex": r"^kubectl completion\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Output shell completion code for the specified shell (bash, zsh, fish, or powershell)",
+        },
+        "config": {
+            "regex": r"^kubectl config\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Modify kubeconfig files",
+        },
+        "plugin": {
+            "regex": r"^kubectl plugin\b",
+            "yaml_supported": False,
+            "roles": [],
+            "allowed": False,
+            "description": "Provides utilities for interacting with plugins",
+        },
+        "cost": {
+            "regex": r"^kubectl cost\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-opencost"],
+            "allowed": True,
+            "description": "OpenCost command.",
+        },
+    },
+    "helm": {
+        "list": {
+            "regex": r"^helm list\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-view"],
+            "allowed": True,
+            "description": "List all Helm releases",
+        },
+        "search": {
+            "regex": r"^helm search\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-view"],
+            "allowed": True,
+            "description": "Search for Helm charts",
+        },
+        "status": {
+            "regex": r"^helm status\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-view"],
+            "allowed": True,
+            "description": "Display the status of the named release",
+        },
+        "get": {
+            "regex": r"^helm get\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-view"],
+            "allowed": True,
+            "description": "Download a named release",
+        },
+        "install": {
+            "regex": r"^helm install\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Install a Helm chart",
+        },
+        "upgrade": {
+            "regex": r"^helm upgrade\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Upgrade a Helm chart",
+        },
+        "uninstall": {
+            "regex": r"^helm uninstall\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Uninstall a Helm release",
+        },
+        "rollback": {
+            "regex": r"^helm rollback\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Rollback a Helm release to a previous version",
+        },
+        "repo": {
+            "regex": r"^helm repo\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Manage Helm chart repositories",
+        },
+        "package": {
+            "regex": r"^helm package\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Package a Helm chart directory into a chart archive",
+        },
+        "template": {
+            "regex": r"^helm template\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Locally render templates",
+        },
+        "lint": {
+            "regex": r"^helm lint\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Run Helm chart linting",
+        },
+        "plugin": {
+            "regex": r"^helm plugin\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-helm-admin"],
+            "allowed": True,
+            "description": "Install, list, or uninstall Helm plugins",
+        },
+    },
+    "popeye": {
+        "popeye": {
+            "regex": r"^popeye\b",
+            "yaml_supported": False,
+            "roles": ["kubert-assistant-popeye"],
+            "allowed": True,
+            "description": "Popeye Kubernetes linter command.",
+        }
+    },
 }
 
-DISALLOWED_COMMANDS = {
-    "kustomize",  # Build a kustomization target from a directory or URL
-    "drain",  # Drain node in preparation for maintenance
-    "cordon",  # Mark node as unschedulable
-    "uncordon",  # Mark node as schedulable
-    "certificate",  # Modify certificate resources.
-    "taint",  # Update the taints on one or more nodes
-    "expose",  # Take a replication controller, service, deployment or pod and expose it as a new Kubernetes service
-    "attach",  # Attach to a running container
-    "exec",  # Execute a command in a container
-    "proxy",  # Run a proxy to the Kubernetes API server
-    "port-forward",  # Forward one or more local ports to a pod
-    "run",  # Run a particular image on the cluster
-    "set",  # Set specific features on objects
-    "edit",  # Edit a resource on the server
-    "rollout",  # Manage the rollout of a resource
-    "cp",  # Copy files and directories to and from containers
-    "debug",  # Create debugging sessions for troubleshooting workloads and nodes
-    "diff",  # Diff the live version against a would-be applied version
-    "apply",  # Apply a configuration to a resource by file name or stdin
-    "wait",  # Wait for a specific condition on one or many resources
-    "completion",  # Output shell completion code for the specified shell (bash, zsh, fish, or powershell)
-    "config",  # Modify kubeconfig files
-    "plugin",  # Provides utilities for interacting with plugins
-}
-
+# Fields to removed from the kubectl yaml output to reduce the output.
 IGNORED_FIELDS = {
     "spec.finalizers",
     "spec.initContainers",

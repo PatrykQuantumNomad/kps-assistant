@@ -8,68 +8,32 @@ Copyright: 2024 Translucent Computing Inc.
 
 import re
 import shlex
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import yaml
 from tabulate import tabulate
 
 from config import Settings
 
-from .constant import ALLOWED_COMMANDS, DISALLOWED_COMMANDS, IGNORED_FIELDS
+from ..util.token_utils import DecodedAccessToken
+from .constant import COMMANDS, IGNORED_FIELDS
 
 
 class CommandProcessingService:
     """Utility class for processing terminal commands."""
 
-    COMMAND_REGISTRY: Dict[str, Tuple[str, List[int]]] = {
-        "cost": (r"^kubectl cost\b", [0]),
-        "kubectl": (r"^kubectl\b", [0]),
-        "helm": (r"^helm\b", [0]),
-        "popeye": (r"^popeye\b", [0, 1]),
-    }
-
-    @classmethod
-    def register_command(
-        cls, command_name: str, regex_pattern: str, success_codes: List[int]
-    ) -> None:
-        """
-        Register a new command and its validation regex pattern.
+    @staticmethod
+    async def remove_markdown(command_string: str) -> str:
+        """Clean the command string.
+        Remove leading/trailing markdown delimiters (```), spaces and newlines.
 
         Args:
-            command_name (str): The name of the command.
-            regex_pattern (str): The regex pattern to validate the command.
-        """
-        cls.COMMAND_REGISTRY[command_name] = (regex_pattern, success_codes)
-
-    @classmethod
-    async def inspect_kubectl_command(cls, command: str) -> Dict[str, bool]:
-        """
-        Inspects a kubectl command string to check if it is allowed and if it supports -o yaml.
-
-        Args:
-            command (str): The kubectl command string to inspect.
+            command_string (str): The command string to clean.
 
         Returns:
-            Dict[str, bool: A dictionary with keys 'is_allowed' and 'supports_output_flag' indicating
-                    if the command is allowed and if it supports the -o yaml flag.
+            str: Cleaned command string.
         """
-        result = {"is_allowed": False, "supports_output_flag": False}
-
-        # Use regex to extract the main kubectl command
-        match = re.match(r"kubectl\s+([\w-]+)", command)
-        if not match:
-            return result
-
-        cmd = match.group(1)
-
-        if cmd in DISALLOWED_COMMANDS:
-            return result
-
-        if cmd in ALLOWED_COMMANDS:
-            result["is_allowed"] = True
-            result["supports_output_flag"] = ALLOWED_COMMANDS[cmd]
-
-        return result
+        return command_string.strip("` \n").strip()
 
     @staticmethod
     async def convert_command_to_list(command: str) -> List[str]:
@@ -89,100 +53,131 @@ class CommandProcessingService:
         return shlex.split(command_str)
 
     @classmethod
-    async def is_valid_command(cls, command: str) -> bool:
+    async def is_valid_command(
+        cls, command_list: List[str], access_token: DecodedAccessToken
+    ) -> bool:
         """Check if a command is valid according to the registered commands.
 
         Args:
-            command (str): The command string to check.
+            command_list (List[str]): The command list to check.
 
         Returns:
             bool: True if the command is valid, False otherwise.
         """
-        command = await cls.remove_markdown(command)
 
-        # check if command is allowed
-        for command_name, (regex_pattern, _) in cls.COMMAND_REGISTRY.items():
-            if re.match(regex_pattern, command):
-                command_list = await cls.convert_command_to_list(command)
-                if command_list:
-                    if command_name == "kubectl" and command_list[0] == "kubectl":
-                        allowed: Dict[str, bool] = await cls.inspect_kubectl_command(command)
-                        return allowed["is_allowed"]
-                    elif command_name == "cost" and command_list[:2] == ["kubectl", "cost"]:
-                        return True
-                    elif command_list[0] == command_name:
-                        return True
+        # Check if the user has the required roles for the main command
+        for _, command_info in COMMANDS.get(command_list[0], {}).items():
+
+            # check if it match the reg ex first
+            if re.match(command_info["regex"], shlex.join(command_list)):
+
+                # Check if the command currently allowed
+                if not command_info["allowed"]:
+                    return False
+
+                # Check if the user has roles for the command
+                if command_info["roles"] and not any(
+                    role in access_token.roles for role in command_info["roles"]
+                ):
+                    return False
+
+                # Valid
+                return True
+
         return False
 
-    @staticmethod
-    async def remove_markdown(command_string: str) -> str:
-        """Clean the command string.
-        Remove leading/trailing markdown delimiters (```), spaces and newlines.
+    @classmethod
+    async def check_if_yaml_supported(cls, command_list: List[str]) -> bool:
+        """Quick check for yaml support in kubectl command
 
         Args:
-            command_string (str): The command string to clean.
+            command_list (List[str]): Split kubectl command to check
 
         Returns:
-            str: Cleaned command string.
+            bool: Does the command support yaml output
         """
-        return command_string.strip("` \n").strip()
+        command = COMMANDS["kubectl"][command_list[1]]
+
+        return command["yaml_supported"]
 
     @classmethod
-    async def process_kubectl_command(cls, command: str) -> str:
+    async def process_kubectl_command(cls, command_list: List[str]) -> List[str]:
         """
         Processes the kubectl command by adding necessary flags based on the command type.
 
         Args:
-            command (str): The kubectl command string to check and modify if necessary.
+            command_list (List[str]): Split kubectl command.
 
         Returns:
-            str: The modified command string with additional flags added if applicable.
+            List[str]: The modified command string with additional flags added if applicable.
         """
-        # Check if the command is allowed and if it supports the '-o yaml' flag
-        result = await cls.inspect_kubectl_command(command)
-        if result["is_allowed"] and result["supports_output_flag"]:
-            # Split the command into parts to check for existing output flags
-            parts = shlex.split(command)
-            if "-o" not in parts and not any(part.startswith("--output=") for part in parts):
-                command += " -o yaml"
+        command = COMMANDS["kubectl"][command_list[1]]
 
-        # Apply specific modifications for certain commands
-        if command.startswith("kubectl logs"):
-            if "--tail" not in command:
-                command += " --tail 50"
+        if command["allowed"]:
+            if (
+                command["yaml_supported"]
+                and "-o" not in command_list
+                and not any(part.startswith("--output=") for part in command_list)
+            ):
+                command_list.append("-o")
+                command_list.append("yaml")
 
-        return command
+            if command_list[1] == "logs" and "--tail" not in command_list:
+                command_list.append("--tail")
+                command_list.append("50")
+
+        return command_list
 
     @classmethod
-    async def process_kubectl_cost_command(cls, command: str, settings: Settings) -> str:
+    async def process_popeye_command(cls, command_list: List[str]) -> List[str]:
+        """Process popeye command
+
+        Args:
+            command_list (List[str]): Split popeye command to inspect.
+
+        Returns:
+            List[str]: processed popeye command
+        """
+        if "--force-exit-zero" not in command_list:
+            command_list.append("--force-exit-zero")
+
+        return command_list
+
+    @classmethod
+    async def process_kubectl_cost_command(
+        cls, command_list: List[str], settings: Settings
+    ) -> List[str]:
         """
         Processes the kubectl cost command by adding necessary flags.
 
         Args:
-            command (str): The kubectl cost command string to check and modify if necessary.
+            command_list (List[str]): Split kubectl cost command string to check and modify if necessary.
 
         Returns:
-            str: The modified command string with additional flags added.
+            List[str]: The modified command string with additional flags added.
         """
         # Fetch values from the settings
         service_port = settings.service_port
         service_name = settings.service_name
         kubecost_namespace = settings.kubecost_namespace
 
-        # Check if the command starts with 'kubectl cost'
-        if command.startswith("kubectl cost"):
+        if command_list[1] == "cost":
             # Add the specified flags if they are not already present
             required_flags = [
-                f"--service-port {service_port}",
-                f"--service-name {service_name}",
-                f"--kubecost-namespace {kubecost_namespace}",
-                "--allocation-path /allocation/compute",
+                "--service-port",
+                service_port,
+                "--service-name",
+                service_name,
+                "--kubecost-namespace",
+                kubecost_namespace,
+                "--allocation-path",
+                "/allocation/compute",
             ]
             for flag in required_flags:
-                if flag not in command:
-                    command += f" {flag}"
+                if flag not in command_list:
+                    command_list.append(flag)
 
-        return command
+        return command_list
 
     @classmethod
     async def flatten_dict(

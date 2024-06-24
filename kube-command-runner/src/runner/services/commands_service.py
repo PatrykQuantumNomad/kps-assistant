@@ -10,14 +10,12 @@ Copyright: 2024 Translucent Computing Inc.
 """
 
 import asyncio
-import re
 import shlex
 import subprocess
 from typing import List, Union
 
 from ..exception.custom_exceptions import CommandExecutionError
 from ..util.logger import AppLogger
-from .commands_processing_service import CommandProcessingService
 
 
 class CommandService:
@@ -87,7 +85,7 @@ class CommandService:
 
         AppLogger.debug("Process return code %s", process1.returncode)
 
-        if process1.returncode not in CommandService._get_success_codes(command_parts[0][0]):
+        if process1.returncode != 0:
             stderr_output1 = stderr1.decode().strip() if stderr1 else ""
             raise subprocess.CalledProcessError(
                 process1.returncode, command_parts[0], stderr_output1
@@ -100,7 +98,7 @@ class CommandService:
 
         AppLogger.debug("Process return code %s", process2.returncode)
 
-        if process2.returncode not in CommandService._get_success_codes(command_parts[1][0]):
+        if process2.returncode != 0:
             stderr_output2 = stderr2.decode().strip() if stderr2 else ""
             raise subprocess.CalledProcessError(
                 process2.returncode, command_parts[1], stderr_output2
@@ -131,7 +129,7 @@ class CommandService:
 
         AppLogger.debug("Process return code %s", process1.returncode)
 
-        if process1.returncode not in CommandService._get_success_codes(command_parts[0][0]):
+        if process1.returncode != 0:
             stderr_output1 = stderr1.decode().strip() if stderr1 else ""
             raise subprocess.CalledProcessError(
                 process1.returncode, command_parts[0], stderr_output1
@@ -145,7 +143,7 @@ class CommandService:
 
         AppLogger.debug("Process return code %s", process2.returncode)
 
-        if process2.returncode not in CommandService._get_success_codes(command_parts[1][0]):
+        if process2.returncode != 0:
             stderr_output2 = stderr2.decode().strip() if stderr2 else ""
             raise subprocess.CalledProcessError(
                 process2.returncode, command_parts[1], stderr_output2
@@ -173,47 +171,8 @@ class CommandService:
 
         AppLogger.debug("Process return code %s", process.returncode)
 
-        if process.returncode not in CommandService._get_success_codes(command[0]):
+        if process.returncode != 0:
             stderr_output = stderr.decode().strip() if stderr else ""
             raise subprocess.CalledProcessError(process.returncode, command, stderr_output)
 
         return stdout.decode().strip()
-
-    @staticmethod
-    def _get_success_codes(command: str) -> List[int]:
-        """Get the success codes for a command.
-
-        Args:
-            command (str): The command to get success codes for.
-
-        Returns:
-            List[int]: A list of success codes.
-        """
-        for _, (
-            regex_pattern,
-            success_codes,
-        ) in CommandProcessingService.COMMAND_REGISTRY.items():
-            if re.match(regex_pattern, command):
-                return success_codes
-        return [0]  # Default to only treating 0 as success
-
-    @staticmethod
-    async def process_and_execute_command(content: str) -> str:
-        """Converts a markdown content string to a command list and then executes the command.
-
-        Args:
-            content (str): Markdown content containing the command.
-                        The content should include a command to be run,
-                        enclosed within markdown-style code block delimiters ("```").
-
-        Returns:
-            str: The output of the executed command if successful.
-
-        Raises:
-            CommandExecutionError: If an error occurs during command execution.
-        """
-        # Convert the command content to a list
-        command = await CommandProcessingService.convert_command_to_list(content)
-
-        # Execute the command and return the output
-        return await CommandService.execute_command(command)

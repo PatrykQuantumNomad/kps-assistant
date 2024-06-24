@@ -25,5 +25,6 @@ class Settings(BaseSettings):
     service_port: str = "9003"
     service_name: str = "opencost"
     kubecost_namespace: str = "kubert-observability"
+    keycloak_client: str = "lobechat"
 
     model_config = SettingsConfigDict(env_file=".env")
