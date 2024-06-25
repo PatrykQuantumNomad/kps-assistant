@@ -8,6 +8,7 @@
 
 import { RequestData, ResponseData } from "../utils/type.js"
 import { ApiError } from "../utils/errors.js"
+import logger from "../utils/logger.js"
 
 /**
  * @function fetchResult
@@ -16,6 +17,8 @@ import { ApiError } from "../utils/errors.js"
  * @param {string} apiURL - The endpoint used to execute the command.
  * @param {RequestData} command - The command to be executed by the microservice.
  * @param {Record<string, string>} headers - The headers to include in the request.
+ * @param {string} [requestId] - An optional unique ID for the request for tracking purposes.
+ * @param {string} [traceId] - An optional trace ID for the request for debugging purposes.
  * @returns {Promise<string>} - A promise that resolves to the result of the command execution.
  *
  * @throws {ApiError} Will throw an error if the command type is unsupported, if the request fails, or if the response format is invalid.
@@ -23,10 +26,12 @@ import { ApiError } from "../utils/errors.js"
 const fetchResult = async (
   apiURL: string,
   command: RequestData,
-  headers: Record<string, string>
+  headers: Record<string, string>,
+  requestId?: string, traceId?: string
 ): Promise<string> => {
   
   if (!apiURL) {    
+    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Invalid API URL: ${apiURL}`)
     throw new ApiError(400,`Invalid API URL: ${apiURL}`)
   }
 
@@ -42,12 +47,14 @@ const fetchResult = async (
 
   // Check if the request was successful
   if (!response.ok) {
-    throw new ApiError(400,`Kubectl request failed with status ${response.status}`)
+    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Command request failed with status ${response.status}`)
+    throw new ApiError(400,`Command request failed with status ${response.status}`)
   }
 
   // Parse the response JSON
   const data = await response.json() as ResponseData
   if (!data.result) {
+    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Invalid response format: "result" property is missing`)
     throw new ApiError(400,'Invalid response format: "result" property is missing')
   }
 

@@ -49,9 +49,11 @@ export interface KubectlResults {
  * @property {string} executeCost - The base URL for executing cost-related commands.
  * @property {string} executeHelm - The base URL for executing Helm commands.
  */
-export enum API {
+/* eslint-disable no-unused-vars */
+export enum API {    
   executeKubectl = 'BASE_URL_KUBECTL',
   executePopeye  = 'BASE_URL_POPEYE',
   executeCost    = 'BASE_URL_COST',
   executeHelm    = 'BASE_URL_HELM'
 }
+/* eslint-enable no-unused-vars */
