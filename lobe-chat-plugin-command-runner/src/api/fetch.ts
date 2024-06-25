@@ -31,7 +31,7 @@ const fetchResult = async (
 ): Promise<string> => {
   
   if (!apiURL) {    
-    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Invalid API URL: ${apiURL}`)
+    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid API URL: ${apiURL}`)
     throw new ApiError(400,`Invalid API URL: ${apiURL}`)
   }
 
@@ -47,14 +47,14 @@ const fetchResult = async (
 
   // Check if the request was successful
   if (!response.ok) {
-    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Command request failed with status ${response.status}`)
+    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Command request failed with status ${response.status}`)
     throw new ApiError(400,`Command request failed with status ${response.status}`)
   }
 
   // Parse the response JSON
   const data = await response.json() as ResponseData
   if (!data.result) {
-    logger.error(`[RequestID: ${requestId}], [TraceID: ${traceId}], Invalid response format: "result" property is missing`)
+    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid response format: "result" property is missing`)
     throw new ApiError(400,'Invalid response format: "result" property is missing')
   }
 
