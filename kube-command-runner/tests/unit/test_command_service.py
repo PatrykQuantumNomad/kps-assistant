@@ -86,20 +86,3 @@ async def test_execute_piped_command_error():
         with pytest.raises(CommandExecutionError) as excinfo:
             await CommandService.execute_command(command)
         assert "non-zero exit status" in str(excinfo.value.description)
-
-
-@pytest.mark.asyncio
-async def test_process_and_execute_command():
-    """Test processing and executing a markdown command."""
-
-    content = "```\necho Hello, World!\n```"
-    expected_output = "Hello, World!"
-
-    with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
-        mock_proc = AsyncMock()
-        mock_proc.communicate.return_value = (expected_output.encode(), b"")
-        mock_proc.returncode = 0
-        mock_exec.return_value = mock_proc
-
-        output = await CommandService.process_and_execute_command(content)
-        assert output == expected_output

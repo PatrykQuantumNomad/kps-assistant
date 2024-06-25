@@ -96,7 +96,10 @@ class CommandProcessingService:
         Returns:
             bool: Does the command support yaml output
         """
-        command = COMMANDS["kubectl"][command_list[1]]
+        if len(COMMANDS[command_list[0]]) == 1:
+            command = COMMANDS[command_list[0]][command_list[0]]
+        else:
+            command = COMMANDS[command_list[0]][command_list[1]]
 
         return command["yaml_supported"]
 
@@ -125,6 +128,30 @@ class CommandProcessingService:
             if command_list[1] == "logs" and "--tail" not in command_list:
                 command_list.append("--tail")
                 command_list.append("50")
+
+        return command_list
+
+    @classmethod
+    async def process_helm_command(cls, command_list: List[str]) -> List[str]:
+        """
+        Processes the kubectl command by adding necessary flags based on the command type.
+
+        Args:
+            command_list (List[str]): Split kubectl command.
+
+        Returns:
+            List[str]: The modified command string with additional flags added if applicable.
+        """
+        command = COMMANDS["helm"][command_list[1]]
+
+        if command["allowed"]:
+            if (
+                command["yaml_supported"]
+                and "-o" not in command_list
+                and not any(part.startswith("--output=") for part in command_list)
+            ):
+                command_list.append("-o")
+                command_list.append("yaml")
 
         return command_list
 
@@ -163,19 +190,21 @@ class CommandProcessingService:
 
         if command_list[1] == "cost":
             # Add the specified flags if they are not already present
-            required_flags = [
-                "--service-port",
-                service_port,
-                "--service-name",
-                service_name,
-                "--kubecost-namespace",
-                kubecost_namespace,
-                "--allocation-path",
-                "/allocation/compute",
-            ]
-            for flag in required_flags:
+            required_flags = {
+                "--service-port": service_port,
+                "--service-name": service_name,
+                "--kubecost-namespace": kubecost_namespace,
+                "--allocation-path": "/allocation/compute",
+            }
+            # Iterate over the required flags and add them if they are not already present
+            for flag, value in required_flags.items():
                 if flag not in command_list:
-                    command_list.append(flag)
+                    command_list.extend([flag, value])
+                else:
+                    # Ensure the flag value is correct if the flag is present
+                    flag_index = command_list.index(flag)
+                    if command_list[flag_index + 1] != value:
+                        command_list[flag_index + 1] = value
 
         return command_list
 

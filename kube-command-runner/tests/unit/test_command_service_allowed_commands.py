@@ -8,11 +8,41 @@ Copyright: 2024 Translucent Computing Inc.
 """
 
 import asyncio
+import shlex
 
 import pytest
 
 from config import Settings
 from src.runner.services.commands_processing_service import CommandProcessingService
+from src.runner.util.token_utils import DecodedAccessToken
+
+access_token = DecodedAccessToken(
+    expected_client="lobechat",
+    exp=1719340107,
+    sub="13f1c205-1d71-4c43-a7ac-c6eca676bb9e",
+    resource_access={
+        "lobechat": {
+            "roles": [
+                "kubert-assistant-helm-view",
+                "kubert-assistant-admin",
+                "kubert-assistant-helm-admin",
+                "kubert-assistant-kubectl-view",
+                "kubert-assistant-kubectl-admin",
+                "kubert-assistant-opencost",
+                "kubert-assistant-popeye",
+            ]
+        }
+    },
+)
+
+
+@pytest.mark.asyncio
+async def test_remove_markdown():
+    """Test removing markdown from a command string."""
+
+    command_string = "```\nkubectl get pods\n```"
+    cleaned_string = await CommandProcessingService.remove_markdown(command_string)
+    assert cleaned_string == "kubectl get pods"
 
 
 @pytest.mark.asyncio
@@ -30,8 +60,8 @@ async def test_convert_command_to_list():
 async def test_is_valid_command_kubectl():
     """Test validation of a valid kubectl command."""
 
-    command = "kubectl get pods"
-    assert await CommandProcessingService.is_valid_command(command)
+    command = ["kubectl", "get", "pods"]
+    assert await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio
@@ -39,113 +69,7 @@ async def test_is_valid_command_invalid():
     """Test validation of an invalid command."""
 
     command = "invalidcommand"
-    assert not await CommandProcessingService.is_valid_command(command)
-
-
-def test_remove_markdown():
-    """Test removing markdown from a command string."""
-
-    command_string = "```\nkubectl get pods\n```"
-    cleaned_string = asyncio.run(CommandProcessingService.remove_markdown(command_string))
-    assert cleaned_string == "kubectl get pods"
-
-
-@pytest.mark.asyncio
-async def test_allowed_commands():
-    """
-    Test that allowed kubectl commands are correctly identified as allowed.
-    """
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl get pods")
-    assert result["is_allowed"] is True
-    assert result["supports_output_flag"] is True
-
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl describe node")
-    assert result["is_allowed"] is True
-    assert result["supports_output_flag"] is False
-
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl delete pod mypod")
-    assert result["is_allowed"] is True
-    assert result["supports_output_flag"] is True
-
-
-@pytest.mark.asyncio
-async def test_disallowed_commands():
-    """
-    Test that disallowed kubectl commands are correctly identified as disallowed.
-    """
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl drain mynode")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl exec mypod -- ls")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl cordon mynode")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-
-@pytest.mark.asyncio
-async def test_invalid_command():
-    """
-    Test that an invalid kubectl command is correctly identified as disallowed.
-    """
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl invalidcmd")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-
-@pytest.mark.asyncio
-async def test_non_kubectl_command():
-    """
-    Test that a non-kubectl command is correctly identified as disallowed.
-    """
-    result = await CommandProcessingService.inspect_kubectl_command("docker run")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-    result = await CommandProcessingService.inspect_kubectl_command("kubectl")
-    assert result["is_allowed"] is False
-    assert result["supports_output_flag"] is False
-
-
-@pytest.mark.asyncio
-async def test_valid_kubectl_command():
-    """
-    Test that a valid kubectl command is correctly identified as valid.
-    """
-    assert await CommandProcessingService.is_valid_command("kubectl get pods") is True
-
-
-@pytest.mark.asyncio
-async def test_invalid_kubectl_command():
-    """
-    Test that an invalid kubectl command is correctly identified as invalid.
-    """
-    assert await CommandProcessingService.is_valid_command("kubectl exec mypod -- ls") is False
-
-
-@pytest.mark.asyncio
-async def test_registered_command():
-    """
-    Test that a registered non-kubectl command is correctly identified as valid.
-    """
-    command_name = "some_command"
-    regex_pattern = r"some_command\s+--option"
-    CommandProcessingService.register_command(command_name, regex_pattern, [0])
-
-    assert await CommandProcessingService.is_valid_command("some_command --option") is True
-
-    del CommandProcessingService.COMMAND_REGISTRY[command_name]
-
-
-@pytest.mark.asyncio
-async def test_unregistered_command():
-    """
-    Test that an unregistered command is correctly identified as invalid.
-    """
-    assert await CommandProcessingService.is_valid_command("unregistered_command --option") is False
+    assert not await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio
@@ -153,21 +77,21 @@ async def test_process_kubectl_command():
     """
     Test that the process_kubectl_command method correctly adds the '-o yaml' flag if supported and not already present.
     """
-    command = "kubectl get pods"
+    command = shlex.split("kubectl get pods")
     modified_command = await CommandProcessingService.process_kubectl_command(command)
-    assert modified_command == "kubectl get pods -o yaml"
+    assert modified_command == shlex.split("kubectl get pods -o yaml")
 
-    command = "kubectl describe node"
+    command = shlex.split("kubectl describe node")
     modified_command = await CommandProcessingService.process_kubectl_command(command)
-    assert modified_command == "kubectl describe node"
+    assert modified_command == shlex.split("kubectl describe node")
 
-    command = "kubectl get pods -o json"
+    command = shlex.split("kubectl get pods -o json")
     modified_command = await CommandProcessingService.process_kubectl_command(command)
-    assert modified_command == "kubectl get pods -o json"
+    assert modified_command == shlex.split("kubectl get pods -o json")
 
-    command = "kubectl logs mypod"
+    command = shlex.split("kubectl logs mypod")
     modified_command = await CommandProcessingService.process_kubectl_command(command)
-    assert modified_command == "kubectl logs mypod --tail 50"
+    assert modified_command == shlex.split("kubectl logs mypod --tail 50")
 
 
 @pytest.mark.asyncio
@@ -348,30 +272,16 @@ Labels:           app.kubernetes.io/component=backend
 async def test_is_valid_command_cost():
     """Test validation of a valid cost command."""
 
-    command = "kubectl cost report"
-    assert await CommandProcessingService.is_valid_command(command)
+    command = shlex.split("kubectl cost report")
+    assert await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio
 async def test_is_valid_command_invalid_cost():
     """Test validation of an invalid cost command."""
 
-    command = "kubectl costinvalid report"
-    assert not await CommandProcessingService.is_valid_command(command)
-
-
-@pytest.mark.asyncio
-async def test_registered_cost_command():
-    """
-    Test that a registered cost command is correctly identified as valid.
-    """
-    command_name = "cost"
-    regex_pattern = r"^kubectl cost\b"
-    CommandProcessingService.register_command(command_name, regex_pattern, [0])
-
-    assert await CommandProcessingService.is_valid_command("kubectl cost report") is True
-
-    del CommandProcessingService.COMMAND_REGISTRY[command_name]
+    command = shlex.split("kubectl costinvalid report")
+    assert not await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio
@@ -386,31 +296,41 @@ async def test_process_kubectl_cost_command(monkeypatch):
     settings = Settings()
 
     # Test case when the command already has all required flags
-    command_with_flags = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    command_with_flags = shlex.split(
+        "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    )
     result = await CommandProcessingService.process_kubectl_cost_command(
         command_with_flags, settings
     )
     assert result == command_with_flags
 
     # Test case when the command does not have any required flags
-    command_without_flags = "kubectl cost"
-    expected_command = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    command_without_flags = shlex.split("kubectl cost")
+    expected_command = shlex.split(
+        "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    )
     result = await CommandProcessingService.process_kubectl_cost_command(
         command_without_flags, settings
     )
     assert result == expected_command
 
     # Test case when the command has some of the required flags
-    command_with_some_flags = "kubectl cost --service-port 9003"
-    expected_command_with_some_flags = "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    command_with_some_flags = shlex.split("kubectl cost --service-port 9003")
+    expected_command_with_some_flags = shlex.split(
+        "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    )
     result = await CommandProcessingService.process_kubectl_cost_command(
         command_with_some_flags, settings
     )
     assert result == expected_command_with_some_flags
 
     # Test case when the command has similar but not exact flags
-    command_with_similar_flags = "kubectl cost --service-port 8080 --service-name other"
-    expected_command_with_similar_flags = "kubectl cost --service-port 8080 --service-name other --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    command_with_similar_flags = shlex.split(
+        "kubectl cost --service-port 8080 --service-name other"
+    )
+    expected_command_with_similar_flags = shlex.split(
+        "kubectl cost --service-port 9003 --service-name opencost --kubecost-namespace kubert-observability --allocation-path /allocation/compute"
+    )
     result = await CommandProcessingService.process_kubectl_cost_command(
         command_with_similar_flags, settings
     )

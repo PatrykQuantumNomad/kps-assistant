@@ -11,6 +11,30 @@ import pytest
 from src.runner.exception.custom_exceptions import CommandExecutionError
 from src.runner.services.commands_processing_service import CommandProcessingService
 from src.runner.services.commands_service import CommandService
+from src.runner.util.token_utils import DecodedAccessToken
+
+
+@pytest.fixture
+def access_token():
+    """Fixture to create access token."""
+    return DecodedAccessToken(
+        expected_client="lobechat",
+        exp=1719340107,
+        sub="13f1c205-1d71-4c43-a7ac-c6eca676bb9e",
+        resource_access={
+            "lobechat": {
+                "roles": [
+                    "kubert-assistant-helm-view",
+                    "kubert-assistant-admin",
+                    "kubert-assistant-helm-admin",
+                    "kubert-assistant-kubectl-view",
+                    "kubert-assistant-kubectl-admin",
+                    "kubert-assistant-opencost",
+                    "kubert-assistant-popeye",
+                ]
+            }
+        },
+    )
 
 
 @pytest.mark.asyncio
@@ -50,26 +74,17 @@ async def test_execute_piped_command_error():
 
 
 @pytest.mark.asyncio
-async def test_process_and_execute_command():
-    """Integration test for processing and executing a markdown command."""
-    content = "```\necho Hello, World!\n```"
-    expected_output = "Hello, World!"
-    output = await CommandService.process_and_execute_command(content)
-    assert output == expected_output
-
-
-@pytest.mark.asyncio
-async def test_is_valid_command_kubectl():
+async def test_is_valid_command_kubectl(access_token):
     """Integration test for validation of a valid kubectl command."""
-    command = "kubectl get pods"
-    assert await CommandProcessingService.is_valid_command(command)
+    command = ["kubectl", "get", "pods"]
+    assert await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio
-async def test_is_valid_command_invalid():
+async def test_is_valid_command_invalid(access_token):
     """Integration test for validation of an invalid command."""
     command = "invalidcommand"
-    assert not await CommandProcessingService.is_valid_command(command)
+    assert not await CommandProcessingService.is_valid_command(command, access_token)
 
 
 @pytest.mark.asyncio

@@ -20,6 +20,9 @@ jwt_instance = JWT()
 # Define a sample key for signing tokens
 key = jwk_from_dict({"kty": "oct", "k": "your-256-bit-secret"})
 
+request_id = "mock-request-id"
+trace_id = "mock-trace-id"
+
 
 # Helper function to create a JWT token
 def create_token(payload):
@@ -54,7 +57,7 @@ def test_valid_token():
     token = create_token(payload)
 
     # Validate and decode the token
-    decoded_access_token = validate_and_decode_token(token, "expected_client")
+    decoded_access_token = validate_and_decode_token(token, "expected_client", request_id, trace_id)
 
     assert decoded_access_token.exp == int(exp_time.timestamp())
     assert decoded_access_token.azp == "expected_client"
@@ -71,7 +74,7 @@ def test_missing_access_token():
     token = create_token(payload)
 
     with pytest.raises(HTTPException) as excinfo:
-        validate_and_decode_token(token, "expected_client")
+        validate_and_decode_token(token, "expected_client", request_id, trace_id)
 
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Missing accessToken in JWT token"
@@ -85,7 +88,7 @@ def test_invalid_access_token():
     token = create_token(payload)
 
     with pytest.raises(HTTPException) as excinfo:
-        validate_and_decode_token(token, "expected_client")
+        validate_and_decode_token(token, "expected_client", request_id, trace_id)
 
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Invalid accessToken in JWT token"
@@ -100,7 +103,7 @@ def test_expired_token():
     token = create_token(payload)
 
     with pytest.raises(HTTPException) as excinfo:
-        validate_and_decode_token(token, "expected_client")
+        validate_and_decode_token(token, "expected_client", request_id, trace_id)
 
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Access token is expired"
@@ -115,7 +118,7 @@ def test_invalid_client():
     token = create_token(payload)
 
     with pytest.raises(HTTPException) as excinfo:
-        validate_and_decode_token(token, "expected_client")
+        validate_and_decode_token(token, "expected_client", request_id, trace_id)
 
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Invalid client in accessToken"

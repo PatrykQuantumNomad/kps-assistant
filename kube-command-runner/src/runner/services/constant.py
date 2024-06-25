@@ -316,7 +316,7 @@ COMMANDS: Dict[str, Dict[str, Dict[str, Any]]] = {
     "helm": {
         "list": {
             "regex": r"^helm list\b",
-            "yaml_supported": False,
+            "yaml_supported": True,
             "roles": ["kubert-assistant-helm-view"],
             "allowed": True,
             "description": "List all Helm releases",
