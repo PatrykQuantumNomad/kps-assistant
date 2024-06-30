@@ -36,33 +36,31 @@ steps:
       '${_IMAGE}:${SHORT_SHA}'
     ]
 
-  # Step 4: SSH into the bastion host
-  - name: 'gcr.io/cloud-builders/gcloud'
-    id: SSH
+  # Step 4: Install helm chart into GKE
+  - name: '${_HELM_BUILDER_IMAGE}'
+    id: Helm
     entrypoint: 'bash'
     args:
       - '-c'
       - |
-        echo "Starting SSH connection to bastion host"
+        echo "Starting SSH tunnel to bastion host"
         gcloud compute ssh ${_BASTION_HOST_NAME} \
           --zone ${_BASTION_HOST_ZONE} \
-          -- -N -D 1080 &
-    waitFor: ["Push"]
+          -- -N -L 127.0.0.1:1080:127.0.0.1:80 &
 
-  # Step 5: Install helm chart into GKE
-  - name: '${_HELM_BUILDER_IMAGE}'
-    id: Helm
-    args: ['upgrade', '--install', 'command-runner',
-      'oci://${_HELM_REPO}/${_CHART}',
-      '--version', '${_CHART_VERSION}',
-      '--namespace', '${_NAMESPACE}',
-      '-f', 'values.yaml'
-    ]
+        # Wait a few seconds to ensure the tunnel is established
+        sleep 10
+
+        echo "Running Helm command with proxy"
+        HTTPS_PROXY=http://127.0.0.1:1080 helm upgrade --install command-runner \
+        oci://${_HELM_REPO}/${_CHART} \
+        --version ${_CHART_VERSION} \
+        --namespace ${_NAMESPACE} \
+        -f values.yaml
     env:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
-      - 'USE_INTERNAL_IP=true'
-      - 'HTTPS_PROXY=socks5h://127.0.0.1:1080'
+      - 'USE_INTERNAL_IP=true'      
     dir: "kube-command-runner/helm"
     waitFor: ["SSH"]
 substitutions:
