@@ -47,7 +47,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
       - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
       - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
-      - 'DEBUG=true'
+      - 'DEBUG=false'
     dir: "kube-command-runner/helm"    
 substitutions:
   _NAMESPACE: kubert-assistant
