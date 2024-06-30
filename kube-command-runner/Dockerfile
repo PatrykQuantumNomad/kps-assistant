@@ -15,7 +15,7 @@ ENV APP=/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends tini=0.19.0-1 curl ca-certificates git file && \
+RUN apt-get update && apt-get install -y --no-install-recommends tini=0.19.0-1 curl ca-certificates git && \
     rm -rf /var/lib/apt/lists/* && \
     mkdir ${APP}
 
@@ -30,7 +30,6 @@ RUN python3 -m pip install --user -r requirements.txt
 ARG KUBECTL_VERSION=v1.27.14
 ARG POPEYE_VERSION=v0.21.3
 ARG HELM_VERSION=v3.13.3
-ARG TRIVY_VERSION=0.52.2
 ARG ARCH=amd64
 
 # Install kubectl
@@ -58,22 +57,6 @@ RUN set -x; \
     tar zxvf "${KREW}.tar.gz" && \
     KREW_ROOT="/usr/local/krew" ./"$KREW" install krew
 
-# Install Trivy
-# Map Docker architecture to Trivy architecture
-RUN case ${ARCH} in \
-    "amd64") TRIVY_ARCH="64bit" ;; \
-    "arm64") TRIVY_ARCH="ARM64" ;; \
-    "arm") TRIVY_ARCH="ARM" ;; \
-    "ppc64le") TRIVY_ARCH="PPC64LE" ;; \
-    "s390x") TRIVY_ARCH="s390x" ;; \
-    *) echo "Unsupported architecture: ${ARCH}" && exit 1 ;; \
-    esac && \
-    echo "Downloading Trivy for ${TRIVY_ARCH}" && \
-    curl -LO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz" && \
-    tar -zxvf trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz && \
-    mv trivy /usr/local/bin/ && \
-    rm trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz
-
 # Add Krew to the PATH
 ENV PATH="/usr/local/krew/bin:$PATH"
 
@@ -82,7 +65,6 @@ RUN kubectl version --client
 RUN popeye version
 RUN helm version
 RUN kubectl krew version
-RUN trivy --version
 
 # --- New Stage: Final Image ---
 
@@ -138,7 +120,6 @@ COPY --from=builder --chown=${user}:${group} /root/.local ${HOME}/.local
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/kubectl /usr/local/bin/kubectl
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/popeye /usr/local/bin/popeye
 COPY --from=builder --chown=${user}:${group} /usr/local/bin/helm /usr/local/bin/helm
-COPY --from=builder --chown=${user}:${group} /usr/local/bin/trivy /usr/local/bin/trivy
 COPY --from=builder --chown=${user}:${group} /usr/local/krew /usr/local/krew
 
 # Copy the rest of the code.
@@ -158,7 +139,6 @@ USER ${uid}:${gid}
 RUN kubectl version --client
 RUN popeye version
 RUN helm version
-RUN trivy --version
 
 # Install the cost plugin
 RUN kubectl krew update && kubectl krew install cost

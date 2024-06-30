@@ -35,34 +35,24 @@ steps:
       'push',
       '${_IMAGE}:${SHORT_SHA}'
     ]
-
+    
   # Step 4: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - |
-        echo "Starting SSH tunnel to bastion host"
-        gcloud compute ssh ${_BASTION_HOST_NAME} \
-          --zone ${_BASTION_HOST_ZONE} \
-          -- -N -L 127.0.0.1:8888:127.0.0.1:8888 &
-
-        # Wait a few seconds to ensure the tunnel is established
-        sleep 10
-
-        echo "Running Helm command with proxy"
-        HTTPS_PROXY=http://127.0.0.1:8888 helm upgrade --install command-runner \
-        oci://${_HELM_REPO}/${_CHART} \
-        --version ${_CHART_VERSION} \
-        --namespace ${_NAMESPACE} \
-        -f values.yaml
+    args: ['upgrade', '--install', 'command-runner',
+      'oci://${_HELM_REPO}/${_CHART}',
+      '--version', '${_CHART_VERSION}',
+      '--namespace', '${_NAMESPACE}',
+      '-f', 'values.yaml'
+    ]
     env:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
-      - 'USE_INTERNAL_IP=true'      
+      - 'USE_INTERNAL_IP=true'
+      - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
+      - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
     dir: "kube-command-runner/helm"
-    
+    waitFor: ["SSH"]
 substitutions:
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
