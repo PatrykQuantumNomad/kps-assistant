@@ -46,13 +46,13 @@ steps:
         echo "Starting SSH tunnel to bastion host"
         gcloud compute ssh ${_BASTION_HOST_NAME} \
           --zone ${_BASTION_HOST_ZONE} \
-          -- -N -L 127.0.0.1:1080:127.0.0.1:80 &
+          -- -N -L 127.0.0.1:8888:127.0.0.1:8888 &
 
         # Wait a few seconds to ensure the tunnel is established
         sleep 10
 
         echo "Running Helm command with proxy"
-        HTTPS_PROXY=http://127.0.0.1:1080 helm upgrade --install command-runner \
+        HTTPS_PROXY=http://127.0.0.1:8888 helm upgrade --install command-runner \
         oci://${_HELM_REPO}/${_CHART} \
         --version ${_CHART_VERSION} \
         --namespace ${_NAMESPACE} \
@@ -62,7 +62,7 @@ steps:
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
       - 'USE_INTERNAL_IP=true'      
     dir: "kube-command-runner/helm"
-    waitFor: ["SSH"]
+    
 substitutions:
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
