@@ -6,13 +6,9 @@ steps:
     args: ['-c', './replace_placeholders.sh']
     env:
       - '_IMAGE=${_IMAGE}'
-      - 'SHORT_SHA=${SHORT_SHA}'
-      #- '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
-      #- '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
-      #- '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
+      - 'SHORT_SHA=${SHORT_SHA}'      
       - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
       - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
-      #- '_PLUGIN_HOSTNAME=${_PLUGIN_HOSTNAME}'
     dir: "kube-command-runner/helm"
 
   # Step 2: Build the Docker image
@@ -51,6 +47,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
       - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
       - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
+      - 'DEBUG=true'
     dir: "kube-command-runner/helm"    
 substitutions:
   _NAMESPACE: kubert-assistant
