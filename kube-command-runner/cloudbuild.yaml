@@ -51,8 +51,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
       - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
       - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
-    dir: "kube-command-runner/helm"
-    waitFor: ["SSH"]
+    dir: "kube-command-runner/helm"    
 substitutions:
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
