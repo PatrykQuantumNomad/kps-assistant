@@ -80,25 +80,28 @@ export const setupMiddlewares = (app: express.Application, registry: Registry) =
     app.use((req, res, next) => {
         const end = httpRequestDurationSeconds.startTimer();
 
+        // Determine the route or fallback to path
+        const route = req.route ? req.route.path : req.path;
+
         // Request count
-        requestCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+        requestCount.inc({ method: req.method, route: route, code: res.statusCode });
 
         // Measure request size
         const requestSize = parseInt(req.headers['content-length']?? '0', 10);
-        requestSizeHistogram.observe({ method: req.method, route: req.route ? req.route.path : '' }, requestSize);
+        requestSizeHistogram.observe({ method: req.method, route: route}, requestSize);
         
         res.on('finish', () => {
             // Request time
-            end({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+            end({ method: req.method, route: route, code: res.statusCode });
 
             // Error count
             if (res.statusCode >= 400) {
-                errorCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+                errorCount.inc({ method: req.method, route: route, code: res.statusCode });
             }
             // Measure response size
             const contentLength = res.getHeader('content-length');
             const responseSize = parseInt(contentLength === undefined || Array.isArray(contentLength)? '0' : String(contentLength), 10);            
-            responseSizeHistogram.observe({ method: req.method, route: req.route ? req.route.path : '' }, responseSize);
+            responseSizeHistogram.observe({ method: req.method, route: route }, responseSize);
         });
 
         next();
