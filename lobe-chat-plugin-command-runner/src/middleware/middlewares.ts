@@ -33,14 +33,14 @@ export const setupMiddlewares = (app: express.Application, registry: Registry) =
     }
 
     // Define custom metrics
-    const httpRequestDurationMicroseconds = new client.Histogram({
-        name: 'http_request_duration_ms',
-        help: 'Duration of HTTP requests in ms',
+    const httpRequestDurationSeconds = new client.Histogram({
+        name: 'http_request_duration_seconds',
+        help: 'Duration of HTTP requests in seconds',
         labelNames: ['method', 'route', 'code'],
-        buckets: [50, 100, 200, 300, 400, 500, 1000] // Custom buckets
+        buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
     });  
 
-    registry.registerMetric(httpRequestDurationMicroseconds);
+    registry.registerMetric(httpRequestDurationSeconds);
 
     const requestCount = new client.Counter({
         name: 'http_requests_total',
@@ -60,7 +60,7 @@ export const setupMiddlewares = (app: express.Application, registry: Registry) =
         name: 'http_request_size_bytes',
         help: 'Size of HTTP requests in bytes',
         labelNames: ['method', 'route'],
-        buckets: [500, 1000, 2000, 5000, 10000] // Custom buckets
+        buckets: [50, 100, 500, 1000, 2000, 5000, 10000]
     });
     registry.registerMetric(requestSizeHistogram);
     
@@ -68,7 +68,7 @@ export const setupMiddlewares = (app: express.Application, registry: Registry) =
         name: 'http_response_size_bytes',
         help: 'Size of HTTP responses in bytes',
         labelNames: ['method', 'route'],
-        buckets: [500, 1000, 2000, 5000, 10000] // Custom buckets
+        buckets: [50, 100, 500, 1000, 2000, 5000, 10000]
     });
     registry.registerMetric(responseSizeHistogram);
 
@@ -78,15 +78,20 @@ export const setupMiddlewares = (app: express.Application, registry: Registry) =
     app.use(cors(corsOptions)) // Enable CORS with the specified options
 
     app.use((req, res, next) => {
-        const end = httpRequestDurationMicroseconds.startTimer();
+        const end = httpRequestDurationSeconds.startTimer();
+
+        // Request count
         requestCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
 
         // Measure request size
         const requestSize = parseInt(req.headers['content-length']?? '0', 10);
         requestSizeHistogram.observe({ method: req.method, route: req.route ? req.route.path : '' }, requestSize);
-
+        
         res.on('finish', () => {
+            // Request time
             end({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+
+            // Error count
             if (res.statusCode >= 400) {
                 errorCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
             }
