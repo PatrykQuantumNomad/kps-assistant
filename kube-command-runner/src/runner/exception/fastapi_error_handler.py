@@ -8,13 +8,15 @@ Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
 
-from typing import Callable, Type, Union
+from typing import Type, Union
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.types import HTTPExceptionHandler
 
 from ..util.logger import AppLogger
-from .custom_exceptions import Error
+from .custom_exceptions import CommandNotAllowedError, Error, ForbiddenError
 
 
 class CustomJSONResponse(JSONResponse):
@@ -30,7 +32,7 @@ class CustomJSONResponse(JSONResponse):
             description (str): Description of the error.
         """
         # Validate status_code
-        if status_code is None or not (100 <= status_code < 600):
+        if status_code < 100 or status_code >= 600:
             status_code = 500
 
         content = {"code": status_code, "name": name, "description": description}
@@ -45,8 +47,7 @@ class ErrorHandler:
         app (FastAPI): The FastAPI application instance.
 
     Methods:
-        _base_error_handler(request, exc): Handle base custom errors.
-        _http_exception_handler(request, exc): Handle HTTPException errors.
+        _error_handler(request, exc): Handle all exceptions.
         add_exception_handler(exception, handler): Register an exception handler to the FastAPI app.
         register_default_handlers(): Register default exception handlers for the app.
     """
@@ -60,47 +61,47 @@ class ErrorHandler:
         """
         self.app = app
 
-    def _base_error_handler(self, request: Request, exc: Error) -> CustomJSONResponse:
+    async def _error_handler(self, request: Request, exc: Exception) -> JSONResponse:
         """
-        Handle base custom errors.
+        Handle all exceptions.
 
         Args:
             request (Request): The request that caused the exception.
-            exc (Error): The raised custom error instance.
+            exc (Exception): The raised exception instance.
 
         Returns:
-            CustomJSONResponse: A formatted JSON response with error details.
+            JSONResponse: A formatted JSON response with error details.
         """
-        AppLogger.error(f"Base error handler: {exc.description}")
+        # Retrieve request id for logging
+        request_id = getattr(request.state, "request_id", None)
+
+        description = getattr(exc, "description", "An unexpected error occurred.")
+        status_code = getattr(exc, "status_code", 500)
+
+        # Handle HTTPException specifically to get the correct status code and detail
+        if isinstance(exc, HTTPException):
+            status_code = exc.status_code
+            description = exc.detail
+
+        if request_id:
+            description = f"[Request Id: {request_id}], {description}"
+
+        AppLogger.error(f"Error handler: {description}")
         return CustomJSONResponse(
-            status_code=exc.status_code, name=type(exc).__name__, description=exc.description
-        )
-
-    def _http_exception_handler(self, request: Request, exc: HTTPException) -> CustomJSONResponse:
-        """
-        Handle HTTPException errors.
-
-        Args:
-            request (Request): The request that caused the exception.
-            exc (HTTPException): The raised HTTPException instance.
-
-        Returns:
-            CustomJSONResponse: A formatted JSON response with error details.
-        """
-        AppLogger.error(f"HTTP error handler: {exc.detail}")
-        return CustomJSONResponse(
-            status_code=exc.status_code, name=type(exc).__name__, description=exc.detail
+            status_code=status_code, name=type(exc).__name__, description=description
         )
 
     def add_exception_handler(
-        self, exception: Union[int, Type[Exception]], handler: Callable
+        self,
+        exception: Union[int, Type[Exception]],
+        handler: HTTPExceptionHandler,
     ) -> None:
         """
         Register an exception handler to the FastAPI app.
 
         Args:
             exception (Union[int, Type[Exception]]): The exception type to handle.
-            handler (Callable): The function to execute when the exception occurs.
+            handler (HTTPExceptionHandler): The function to execute when the exception occurs.
         """
         self.app.add_exception_handler(exception, handler)
 
@@ -108,5 +109,8 @@ class ErrorHandler:
         """
         Register default exception handlers for the app.
         """
-        self.add_exception_handler(HTTPException, self._http_exception_handler)
-        self.add_exception_handler(Error, self._base_error_handler)
+        self.add_exception_handler(Exception, self._error_handler)
+        self.add_exception_handler(Error, self._error_handler)
+        self.add_exception_handler(HTTPException, self._error_handler)
+        self.add_exception_handler(ForbiddenError, self._error_handler)
+        self.add_exception_handler(CommandNotAllowedError, self._error_handler)

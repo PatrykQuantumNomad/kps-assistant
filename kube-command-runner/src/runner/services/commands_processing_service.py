@@ -15,6 +15,7 @@ from tabulate import tabulate
 
 from config import Settings
 
+from ..exception.custom_exceptions import CommandNotAllowedError, ForbiddenError
 from ..util.token_utils import DecodedAccessToken
 from .constant import COMMANDS, IGNORED_FIELDS
 
@@ -73,13 +74,13 @@ class CommandProcessingService:
 
                 # Check if the command currently allowed
                 if not command_info["allowed"]:
-                    return False
+                    raise CommandNotAllowedError()
 
                 # Check if the user has roles for the command
                 if command_info["roles"] and not any(
                     role in access_token.roles for role in command_info["roles"]
                 ):
-                    return False
+                    raise ForbiddenError()
 
                 # Valid
                 return True

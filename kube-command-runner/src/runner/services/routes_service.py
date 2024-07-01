@@ -56,7 +56,7 @@ class RouteService:
         headers = request.headers
 
         # Retrieve request id for logging
-        request_id = request.state.request_id
+        request_id = getattr(request.state, "request_id", None)
         # Retrieve trace header
         trace_id = headers.get("x-lobe-trace")
 
@@ -89,7 +89,8 @@ class RouteService:
         Args:
             request (Request): The incoming HTTP request.
             command (str): The command to be executed.
-            process_func (Callable[..., Coroutine[Any, Any, List[str]]]): The function to process the command.
+            process_func (Callable[..., Coroutine[Any, Any, List[str]]]): The function to
+                process the command.
 
         Returns:
             JSONResponse: The response containing the result of the command execution.

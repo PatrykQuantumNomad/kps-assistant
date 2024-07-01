@@ -6,14 +6,15 @@ Copyright: 2024 Translucent Computing Inc.
 Description:
 Custom exception classes for the project.
 """
+
 from typing import Any, Optional
 
 
 class Error(Exception):
     """Base class for other exceptions"""
 
-    status_code = 500
-    description = "An unexpected error occurred."
+    status_code: int = 500
+    description: str = "An unexpected error occurred."
 
     def __init__(self, *args: object, description: Optional[str] = None) -> None:
         """
@@ -36,6 +37,7 @@ class BusinessLogicError(Error):
     status_code = 400
     description = "A business logic error occurred."
 
+
 class JSONFileError(Exception):
     """Base exception for errors related to reading JSON files."""
 
@@ -49,6 +51,7 @@ class JSONFileError(Exception):
         """
         message = message_format % args
         super().__init__(message)
+
 
 class JSONFileNotFoundError(JSONFileError):
     """Raised when the JSON file is not found."""
@@ -88,7 +91,24 @@ class JSONInvalidEncodingError(JSONFileError):
             filename (str): The name of the JSON file with invalid encoding.
             error (str): The error message describing the encoding issue.
         """
-        super().__init__("JSON File '%s' does not use valid utf-8 encoding. Error: %s", filename, error)
+        super().__init__(
+            "JSON File '%s' does not use valid utf-8 encoding. Error: %s", filename, error
+        )
+
 
 class CommandExecutionError(BusinessLogicError):
     """Custom exception for command execution errors."""
+
+
+class ForbiddenError(Error):
+    """Exception raised for forbidden actions due to insufficient roles."""
+
+    status_code = 403
+    description = "Forbidden: insufficient roles"
+
+
+class CommandNotAllowedError(Error):
+    """Exception raised for business logic constraints that forbid an action."""
+
+    status_code = 403
+    description = "Command Not Allowed"

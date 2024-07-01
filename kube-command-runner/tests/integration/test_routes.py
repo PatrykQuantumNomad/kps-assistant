@@ -17,6 +17,7 @@ from jwt import JWT, jwk_from_dict
 from jwt.utils import get_int_from_datetime
 
 from config import Settings
+from src.runner.exception.fastapi_error_handler import ErrorHandler
 from src.runner.services.routes import Routes
 from src.runner.util.middleware import RequestIDMiddleware
 
@@ -81,9 +82,39 @@ payload = {
     "email": "patryk@translucentcomputing.com",
 }
 
+payload_view = {
+    "iat": get_int_from_datetime(datetime.now(timezone.utc)),
+    "exp": get_int_from_datetime(datetime.now(timezone.utc) + timedelta(hours=1)),
+    "auth_time": 1719144397,
+    "jti": "cdc4a111-6984-42b6-b617-c30840524b9d",
+    "iss": "https://login.kubert.tekstackapps.com/realms/ops",
+    "aud": ["realm-management", "opencost", "grafana", "broker", "alertmanager"],
+    "sub": "13f1c205-1d71-4c43-a7ac-c6eca676bb9e",
+    "typ": "Bearer",
+    "azp": "lobechat",
+    "session_state": "470e155f-63e3-4d8c-9c9f-521c7f0d6a0f",
+    "realm_access": {"roles": ["ops"]},
+    "resource_access": {
+        "lobechat": {
+            "roles": [
+                "kubert-assistant-helm-view",
+                "kubert-assistant-kubectl-view",
+                "kubert-assistant-opencost",
+                "kubert-assistant-popeye",
+            ]
+        },
+    },
+    "scope": "openid groups profile email",
+    "sid": "470e155f-63e3-4d8c-9c9f-521c7f0d6a0f",
+    "email_verified": True,
+    "preferred_username": "patryk@translucentcomputing.com",
+    "email": "patryk@translucentcomputing.com",
+}
+
 key = jwk_from_dict({"kty": "oct", "k": "your-256-bit-secret"})
 
 access_token = jwt_instance.encode(payload, key, alg="HS256")
+access_token_view = jwt_instance.encode(payload_view, key, alg="HS256")
 
 message = {
     "accessCode": "",
@@ -93,7 +124,16 @@ message = {
     "exp": get_int_from_datetime(datetime.now(timezone.utc) + timedelta(hours=1)),
 }
 
+message_view = {
+    "accessCode": "",
+    "accessToken": access_token_view,
+    "userId": "13f1c205-1d71-4c43-a7ac-c6eca676bb9e",
+    "iat": get_int_from_datetime(datetime.now(timezone.utc)),
+    "exp": get_int_from_datetime(datetime.now(timezone.utc) + timedelta(hours=1)),
+}
+
 token = jwt_instance.encode(message, key, alg="HS256")
+token_view = jwt_instance.encode(message_view, key, alg="HS256")
 
 
 # Initialize the FastAPI app and Routes
@@ -103,6 +143,9 @@ routes = Routes(app)
 
 app.include_router(routes.get_router())
 app.add_middleware(RequestIDMiddleware)
+
+error_handler = ErrorHandler(app)
+error_handler.register_default_handlers()
 
 client = TestClient(app)
 
@@ -142,7 +185,55 @@ async def test_execute_kubectl_invalid_command():
     )
 
     assert response.status_code == 400
-    assert response.json() == {"detail": "Invalid command"}
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 400
+    assert response_json["name"] == "HTTPException"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Invalid command")
+    assert pattern.match(response_json["description"]) is not None
+
+
+@pytest.mark.asyncio
+async def test_execute_kubectl_not_allowed_command():
+    """Full integration test for executing an not allowed kubectl command."""
+    response = client.post(
+        "/command/kubectl", json={"command": "kubectl drain"}, headers={"X-lobe-chat-auth": token}
+    )
+
+    assert response.status_code == 403
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 403
+    assert response_json["name"] == "CommandNotAllowedError"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Command Not Allowed")
+    assert pattern.match(response_json["description"]) is not None
+
+
+@pytest.mark.asyncio
+async def test_execute_kubectl_no_admin_role_command():
+    """Full integration test for executing kubectl command with no admin role."""
+    response = client.post(
+        "/command/kubectl",
+        json={"command": "kubectl create ns test"},
+        headers={"X-lobe-chat-auth": token_view},
+    )
+
+    assert response.status_code == 403
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 403
+    assert response_json["name"] == "ForbiddenError"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Forbidden: insufficient roles")
+    assert pattern.match(response_json["description"]) is not None
 
 
 @pytest.mark.asyncio
@@ -169,7 +260,15 @@ async def test_execute_popeye_invalid_command():
     )
 
     assert response.status_code == 400
-    assert response.json() == {"detail": "Invalid command"}
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 400
+    assert response_json["name"] == "HTTPException"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Invalid command")
+    assert pattern.match(response_json["description"]) is not None
 
 
 @pytest.mark.asyncio
@@ -218,7 +317,15 @@ async def test_execute_helm_invalid_command():
     )
 
     assert response.status_code == 400
-    assert response.json() == {"detail": "Invalid command"}
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 400
+    assert response_json["name"] == "HTTPException"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Invalid command")
+    assert pattern.match(response_json["description"]) is not None
 
 
 @pytest.mark.asyncio
@@ -265,4 +372,12 @@ async def test_execute_cost_invalid_command():
     )
 
     assert response.status_code == 400
-    assert response.json() == {"detail": "Invalid command"}
+    response_json = response.json()
+
+    # Verify the static parts of the response
+    assert response_json["code"] == 400
+    assert response_json["name"] == "HTTPException"
+
+    # Verify the description using a regex pattern
+    pattern = re.compile(r"\[Request Id: [0-9a-f-]+\], Invalid command")
+    assert pattern.match(response_json["description"]) is not None

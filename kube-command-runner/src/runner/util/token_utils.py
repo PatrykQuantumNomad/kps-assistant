@@ -52,7 +52,7 @@ class DecodedAccessToken:
 
 
 def validate_and_decode_token(
-    token: str, expected_client: str, request_id: str, trace_id: Optional[str]
+    token: str, expected_client: str, request_id: Optional[str], trace_id: Optional[str]
 ) -> DecodedAccessToken:
     """
     Validates and decodes a JWT token.
@@ -63,8 +63,8 @@ def validate_and_decode_token(
     Parameters:
         token (str): The JWT token to be validated and decoded.
         expected_client (str): The expected client ID (azp) to validate against.
-        requestId (str): Unique id for the request
-        traceId (str): Trace id passed between services
+        requestId (Optional[str]): Unique id for the request
+        traceId (Optional[str]): Trace id passed between services
 
     Returns:
         DecodedAccessToken: The decoded access token.
