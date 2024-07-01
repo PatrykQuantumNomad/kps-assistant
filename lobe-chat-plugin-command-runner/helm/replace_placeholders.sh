@@ -65,6 +65,14 @@ while [ $# -gt 0 ]; do
       _LOBECHAT_HOSTNAME=$2
       shift 2
       ;;
+    --prom-label-key)
+      _PROM_LABEL_KEY=$2
+      shift 2
+      ;;
+    --prom-label-value)
+      _PROM_LABEL_VALUE=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -80,6 +88,8 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTN
 replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
 replace_placeholder "$VALUES_YAML_PATH" "\${_COMMAND_RUNNER_HOSTNAME}" "$_COMMAND_RUNNER_HOSTNAME"
 replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
+replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
+replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"
 
 # Replace placeholders in the manifest.json file
 replace_placeholder "$MANIFEST_JSON" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"

@@ -19,19 +19,26 @@ import {
 import { PORT, PROBE_PORT, HOSTNAME, IS_KUBE } from "./config.js";
 import path from 'path'
 import logger from './utils/logger.js';
+import client from 'prom-client'
+
+// Create a Registry to register the metrics
+const register = new client.Registry();
+
+// Add a default metrics collection
+client.collectDefaultMetrics({ register });
 
 // Create Express application
 const app = express()
 
 // Set up middlewares
-setupMiddlewares(app);
+setupMiddlewares(app, register);
 
 // Serve static files from the public directory
 const __dirname = new URL(".", import.meta.url).pathname;
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 // Set up routes
-setupRoutes(app);
+setupRoutes(app, register);
 
 // Error handling middleware
 app.use(errorHandler);

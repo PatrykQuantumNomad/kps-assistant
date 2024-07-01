@@ -57,3 +57,9 @@ export enum API {
   executeHelm    = 'BASE_URL_HELM'
 }
 /* eslint-enable no-unused-vars */
+
+export interface ErrorResponse {
+  code?: number;
+  name?: string;
+  description?: string;
+}

@@ -17,6 +17,11 @@ ingress:
   frameAncestors:
     - 'self'
     - "https://${_LOBECHAT_HOSTNAME}"
+  extraAnnotations: |
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location /metrics {
+        return 444;
+      }
 automountServiceAccountToken: false
 rbac:
   create: true
@@ -77,3 +82,11 @@ extraEnvVars:
     value: "3200"
   - name: "KUBERT_KEYCLOAK_CLIENT"
     value: "lobechat"
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    port: http
+    path: /metrics
+    labels:
+      "${_PROM_LABEL_KEY}": "${_PROM_LABEL_VALUE}"

@@ -55,6 +55,7 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "lightship": "^9.0.3",
+    "prom-client": "^15.1.3",
     "uuid": "^10.0.0",
     "winston": "^3.13.0"
   }

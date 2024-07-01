@@ -6,7 +6,7 @@
  * @copyright 2024 Translucent Computing Inc
  */
 
-import { RequestData, ResponseData } from "../utils/type.js"
+import { RequestData, ResponseData, ErrorResponse } from "../utils/type.js"
 import { ApiError } from "../utils/errors.js"
 import logger from "../utils/logger.js"
 
@@ -35,31 +35,61 @@ const fetchResult = async (
     throw new ApiError(400,`Invalid API URL: ${apiURL}`)
   }
 
-  // Make the POST request to the microservice
-  const response = await fetch(apiURL, {
-    body: JSON.stringify(command),
-    headers: {
-      ...headers,
-      "Content-Type": "application/json",
-    },
-    method: "POST",
-  })
+  try {
+    // Make the POST request to the microservice
+    const response = await fetch(apiURL, {
+      body: JSON.stringify(command),
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+      },
+      method: "POST",
+    })
 
-  // Check if the request was successful
-  if (!response.ok) {
-    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Command request failed with status ${response.status}`)
-    throw new ApiError(400,`Command request failed with status ${response.status}`)
+    // Check if the request was successful
+    if (!response.ok) {
+      let errorData: ErrorResponse;
+      try {
+        errorData = await response.json() as ErrorResponse;
+      } catch (parseError) {
+        if (parseError instanceof Error) {
+          logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response: ${parseError.message}`);
+        } else {
+          logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response`);
+        }
+        throw new ApiError(response.status, `Command request failed with status ${response.status}`);
+      }
+
+      let errorMessage = `Command request failed with status ${response.status}`;
+
+      if (errorData.description) {
+        errorMessage = errorData.description
+      }
+
+      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], ${errorMessage}`);
+      throw new ApiError(response.status, errorMessage);
+    }
+
+    // Parse the response JSON
+    const data = await response.json() as ResponseData
+    if (!data.result) {
+      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid response format: "result" property is missing`)
+      throw new ApiError(400,'Invalid response format: "result" property is missing')
+    }
+
+    // Return the result from the response
+    return data.result
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    } else if (error instanceof Error) {
+      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error: ${error.message}`);
+      throw new ApiError(500, `Unexpected error: ${error.message}`);
+    } else {
+      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error`);
+      throw new ApiError(500, `Unexpected error`);
+    }
   }
-
-  // Parse the response JSON
-  const data = await response.json() as ResponseData
-  if (!data.result) {
-    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid response format: "result" property is missing`)
-    throw new ApiError(400,'Invalid response format: "result" property is missing')
-  }
-
-  // Return the result from the response
-  return data.result
 }
 
 export default fetchResult

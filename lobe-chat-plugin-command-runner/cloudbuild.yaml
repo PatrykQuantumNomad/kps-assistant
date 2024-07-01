@@ -12,6 +12,8 @@ steps:
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_COMMAND_RUNNER_HOSTNAME=${_COMMAND_RUNNER_HOSTNAME}'
       - '_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}'
+      - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
+      - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
     dir: "lobe-chat-plugin-command-runner/"
 
   # Step 2: Build the Docker image

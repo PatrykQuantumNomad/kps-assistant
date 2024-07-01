@@ -57,4 +57,63 @@ describe('fetchResult', () => {
 
     expect(result).toBe('success');
   });
+
+  it('should handle 403 Forbidden error', async () => {
+    const errorResponse = {
+      description: 'Forbidden: Insufficient permissions to execute this command.'
+    };
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => errorResponse,
+    });
+
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(ApiError);
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(errorResponse.description);
+  });
+
+  it('should handle 400 Client error with custom description', async () => {
+    const errorResponse = {
+      description: 'Client error: Bad request.'
+    };
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => errorResponse,
+    });
+
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(ApiError);
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(errorResponse.description);
+  });
+
+  it('should handle 500 Server error with custom description', async () => {
+    const errorResponse = {
+      description: 'Server error: Internal server error.'
+    };
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => errorResponse,
+    });
+
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(ApiError);
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(errorResponse.description);
+  });
+
+  it('should handle unexpected error in fetch', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error('Network error'));
+
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(ApiError);
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow('Unexpected error: Network error');
+  });
+
+  it('should handle unexpected error with unknown type', async () => {
+    global.fetch = vi.fn().mockRejectedValue('Unknown error');
+
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow(ApiError);
+    await expect(fetchResult(validApiURL, validCommand, validHeaders, requestId, traceId)).rejects.toThrow('Unexpected error');
+  });
 });

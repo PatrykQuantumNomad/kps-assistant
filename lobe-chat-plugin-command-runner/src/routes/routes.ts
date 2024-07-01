@@ -13,13 +13,15 @@ import express, { Request, Response, NextFunction } from 'express';
 import { body } from 'express-validator';
 import gatewayHandler from '../api/gateway.js';
 import { validate } from '../utils/validate.js';
+import {Registry} from 'prom-client';
 
 /**
  * Sets up the routes for the Express application.
  *
  * @param {express.Application} app - The Express application instance.
+ * @param {Registry} registry - The Prometheus client registry
  */
-export const setupRoutes = (app: express.Application) => {
+export const setupRoutes = (app: express.Application, registry: Registry) => {
     // Welcome endpoint for the root route
     app.get("/", (req: Request, res: Response) => {
         res.send("Welcome to the Kubert plugin command runner gateway application!")
@@ -47,4 +49,9 @@ export const setupRoutes = (app: express.Application) => {
         gatewayHandler
     );
 
+    // Metrics endpoint
+    app.get('/metrics', async (req, res) => {
+        res.set('Content-Type', registry.contentType);
+        res.end(await registry.metrics());
+    });
 };

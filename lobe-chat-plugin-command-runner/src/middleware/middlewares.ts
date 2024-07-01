@@ -15,13 +15,15 @@ import compression from 'compression';
 import helmet from 'helmet';
 import { v4 as uuidv4 } from 'uuid';
 import logger from '../utils/logger.js';
+import client, {Registry} from 'prom-client';
 
 /**
  * Sets up middlewares for the Express application.
  *
  * @param {express.Application} app - The Express application instance.
+ * @param {Registry} registry - The Prometheus client registry
  */
-export const setupMiddlewares = (app: express.Application) => {
+export const setupMiddlewares = (app: express.Application, registry: Registry) => {
     // CORS configuration
     const corsOptions: CorsOptions = {
         origin: "*",
@@ -29,11 +31,73 @@ export const setupMiddlewares = (app: express.Application) => {
         allowedHeaders:
         "Content-Type, X-Lobe-Chat-Auth, X-Lobe-Plugin-Settings,X-Lobe-Trace",
     }
+
+    // Define custom metrics
+    const httpRequestDurationMicroseconds = new client.Histogram({
+        name: 'http_request_duration_ms',
+        help: 'Duration of HTTP requests in ms',
+        labelNames: ['method', 'route', 'code'],
+        buckets: [50, 100, 200, 300, 400, 500, 1000] // Custom buckets
+    });  
+
+    registry.registerMetric(httpRequestDurationMicroseconds);
+
+    const requestCount = new client.Counter({
+        name: 'http_requests_total',
+        help: 'Total number of HTTP requests',
+        labelNames: ['method', 'route', 'code']
+    });
+    registry.registerMetric(requestCount);
     
+    const errorCount = new client.Counter({
+        name: 'http_errors_total',
+        help: 'Total number of HTTP errors',
+        labelNames: ['method', 'route', 'code']
+    });
+    registry.registerMetric(errorCount);
+    
+    const requestSizeHistogram = new client.Histogram({
+        name: 'http_request_size_bytes',
+        help: 'Size of HTTP requests in bytes',
+        labelNames: ['method', 'route'],
+        buckets: [500, 1000, 2000, 5000, 10000] // Custom buckets
+    });
+    registry.registerMetric(requestSizeHistogram);
+    
+    const responseSizeHistogram = new client.Histogram({
+        name: 'http_response_size_bytes',
+        help: 'Size of HTTP responses in bytes',
+        labelNames: ['method', 'route'],
+        buckets: [500, 1000, 2000, 5000, 10000] // Custom buckets
+    });
+    registry.registerMetric(responseSizeHistogram);
+
     // Middleware setup
     app.use(compression()) // compress all responses
     app.use(helmet()); // set security-related HTTP headers
     app.use(cors(corsOptions)) // Enable CORS with the specified options
+
+    app.use((req, res, next) => {
+        const end = httpRequestDurationMicroseconds.startTimer();
+        requestCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+
+        // Measure request size
+        const requestSize = parseInt(req.headers['content-length']?? '0', 10);
+        requestSizeHistogram.observe({ method: req.method, route: req.route ? req.route.path : '' }, requestSize);
+
+        res.on('finish', () => {
+            end({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+            if (res.statusCode >= 400) {
+                errorCount.inc({ method: req.method, route: req.route ? req.route.path : '', code: res.statusCode });
+            }
+            // Measure response size
+            const contentLength = res.getHeader('content-length');
+            const responseSize = parseInt(contentLength === undefined || Array.isArray(contentLength)? '0' : String(contentLength), 10);            
+            responseSizeHistogram.observe({ method: req.method, route: req.route ? req.route.path : '' }, responseSize);
+        });
+
+        next();
+    });
     
     // Middleware to handle different content types
     app.use((req, res, next) => {
