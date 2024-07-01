@@ -41,22 +41,6 @@ while [ $# -gt 0 ]; do
       SHORT_SHA=$2
       shift 2
       ;;
-    --ingress-class-name)
-      _INGRESS_CLASS_NAME=$2
-      shift 2
-      ;;
-    --ingress-hostname)
-      _INGRESS_HOSTNAME=$2
-      shift 2
-      ;;
-    --cluster-issuer)
-      _CLUSTER_ISSUER=$2
-      shift 2
-      ;;
-    --plugin-hostname)
-      _PLUGIN_HOSTNAME=$2
-      shift 2
-      ;;
     --prom-label-key)
       _PROM_LABEL_KEY=$2
       shift 2
@@ -75,12 +59,8 @@ done
 # Replace placeholders in the values.yaml file
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
 replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
-#replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_CLASS_NAME}" "$_INGRESS_CLASS_NAME"
-#replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
-#replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"
-#replace_placeholder "$VALUES_YAML_PATH" "\${_PLUGIN_HOSTNAME}" "$_PLUGIN_HOSTNAME"
 
 # Clean up temporary files after testing
 if [ "$TESTING" = true ]; then

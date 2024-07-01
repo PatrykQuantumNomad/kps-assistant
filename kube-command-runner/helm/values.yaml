@@ -3,17 +3,6 @@ image:
   tag: "${SHORT_SHA}"
 ingress:
   enabled: false
-  #className: ${_INGRESS_CLASS_NAME}
-  #hostname: ${_INGRESS_HOSTNAME}
-  #clusterIssuer: ${_CLUSTER_ISSUER}
-  #corsAllowedOrigins:
-  #  - "https://${_INGRESS_HOSTNAME}"
-  #  - "https://${_PLUGIN_HOSTNAME}"
-  #extraAnnotations: |
-  #  nginx.ingress.kubernetes.io/server-snippet: |
-  #    location /metrics {
-  #      return 444;
-  #    }
 automountServiceAccountToken: true
 rbac:
   create: true
