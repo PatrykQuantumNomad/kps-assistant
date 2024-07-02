@@ -44,6 +44,8 @@ extraEnvVars:
     value: "kubert-observability"
   - name: keycloak_client
     value: "lobechat"
+  - name: "APP_VERSION"
+    value: "${SHORT_SHA}"
 resources:
   limits:
     cpu: "300m"

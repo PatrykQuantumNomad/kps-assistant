@@ -9,11 +9,15 @@ Copyright: 2024 Translucent Computing Inc.
 
 import logging
 import logging.config
+import platform
 from typing import Any, Dict
 
+import fastapi
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from prometheus_client import Gauge
 from starlette_exporter import PrometheusMiddleware, handle_metrics
+from starlette_exporter.optional_metrics import request_body_size, response_body_size
 
 from config import Settings
 
@@ -23,6 +27,12 @@ from .util.file_utils import load_json_file
 from .util.log_filter import SuppressSpecificLogEntries
 from .util.logger import AppLogger
 from .util.middleware import RequestIDMiddleware, TimeoutMiddleware
+
+INFO = Gauge(
+    "fastapi_app_info",
+    "FastAPI application information.",
+    ["app_name", "python_version", "fastapi_version", "app_version"],
+)
 
 
 def setup_logging(fast_api: FastAPI):
@@ -58,17 +68,28 @@ def setup_logging(fast_api: FastAPI):
     uvicorn_access_logger.addFilter(SuppressSpecificLogEntries(endpoints_to_suppress))
 
 
-def setup_metrics(fast_api: FastAPI):
+def setup_metrics(fast_api: FastAPI, app_name: str, app_version: str):
     """
     Set up Prometheus middleware for the app.
 
     Args:
         fast_api (FastAPI): The FastAPI instance.
     """
+
+    # Set the labels with the appropriate values
+    INFO.labels(
+        app_name=app_name,
+        python_version=platform.python_version(),
+        fastapi_version=fastapi.__version__,
+        app_version=app_version,
+    ).inc()
+
     fast_api.add_middleware(
         PrometheusMiddleware,
-        group_paths=True,
-        app_name="command-runner",
+        group_paths=False,
+        prefix="http",
+        app_name=app_name,
+        optional_metrics=[response_body_size, request_body_size],
         skip_paths=["/healthcheck"],
         skip_methods=["OPTIONS"],
     )
@@ -141,7 +162,7 @@ def create_app() -> FastAPI:
 
     # Configure the FastAPI application
     setup_logging(fast_api)
-    setup_metrics(fast_api)
+    setup_metrics(fast_api, fast_api.state.settings.app_name, fast_api.state.settings.app_version)
     setup_error_handlers(fast_api)
     setup_routes(fast_api)
     setup_command_integration(fast_api)

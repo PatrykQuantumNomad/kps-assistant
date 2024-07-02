@@ -27,4 +27,7 @@ class Settings(BaseSettings):
     kubecost_namespace: str = "kubert-observability"
     keycloak_client: str = "lobechat"
 
+    app_name: str = "command-runner"
+    app_version: str = "1.0.0"
+
     model_config = SettingsConfigDict(env_file=".env")
