@@ -5,15 +5,15 @@
         "path": "../kube-command-runner/"
       },
       {
-        "name": "Lobechat Plugin: Command Runner",
+        "name": "Kubert Plugin: Command Runner",
         "path": "../lobe-chat-plugin-command-runner/"
       },
       {
-        "name": "Lobechat Plugin Repo",
+        "name": "Kubert Plugin Repo",
         "path": "../lobe-chat-plugin-repo/"
       },
       {
-        "name": "Lobechar Agent Repo",
+        "name": "Kubert Agent Repo",
         "path": "../lobe-chat-agent-repo/"
       },
       {
