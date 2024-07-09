@@ -13,7 +13,7 @@
  * @property {string} command - A string representing the command to be executed.
  */
 export interface RequestData {
-  command: string
+    command: string
 }
 
 /**
@@ -23,7 +23,7 @@ export interface RequestData {
  * @property {string} result - A string containing the result of the command execution.
  */
 export interface ResponseData {
-  result: string;
+    result: string
 }
 
 /**
@@ -35,9 +35,9 @@ export interface ResponseData {
  * @property {string} [stderr] - An optional string for capturing standard error output.
  */
 export interface KubectlResults {
-  content?: string
-  error?: any
-  stderr?: string
+    content?: string
+    error?: any
+    stderr?: string
 }
 
 /**
@@ -50,16 +50,16 @@ export interface KubectlResults {
  * @property {string} executeHelm - The base URL for executing Helm commands.
  */
 /* eslint-disable no-unused-vars */
-export enum API {    
-  executeKubectl = 'BASE_URL_KUBECTL',
-  executePopeye  = 'BASE_URL_POPEYE',
-  executeCost    = 'BASE_URL_COST',
-  executeHelm    = 'BASE_URL_HELM'
+export enum API {
+    executeKubectl = "BASE_URL_KUBECTL",
+    executePopeye = "BASE_URL_POPEYE",
+    executeCost = "BASE_URL_COST",
+    executeHelm = "BASE_URL_HELM",
 }
 /* eslint-enable no-unused-vars */
 
 export interface ErrorResponse {
-  code?: number;
-  name?: string;
-  description?: string;
+    code?: number
+    name?: string
+    description?: string
 }

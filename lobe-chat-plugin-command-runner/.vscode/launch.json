@@ -1,19 +1,12 @@
 {
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Node Debug",
-      "type": "node-terminal",
-      "request": "launch",
-      "command": "npm run dev",
-      "env": {
-        "LOG_LEVEL": "debug",
-        "BASE_URL_KUBECTL": "http://localhost:3000/command/kubectl",
-        "BASE_URL_POPEYE": "http://localhost:3000/command/popeye",
-        "BASE_URL_COST": "http://localhost:3000/command/cost",
-        "BASE_URL_HELM": "http://localhost:3000/command/helm",
-        "KUBERT_KEYCLOAK_CLIENT": "lobechat"
-      }
-    }
-  ]
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Node Debug",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "npm run dev",
+            "env": {}
+        }
+    ]
 }

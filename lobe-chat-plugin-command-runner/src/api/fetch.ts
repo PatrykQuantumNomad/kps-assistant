@@ -24,72 +24,92 @@ import logger from "../utils/logger.js"
  * @throws {ApiError} Will throw an error if the command type is unsupported, if the request fails, or if the response format is invalid.
  */
 const fetchResult = async (
-  apiURL: string,
-  command: RequestData,
-  headers: Record<string, string>,
-  requestId?: string, traceId?: string
+    apiURL: string,
+    command: RequestData,
+    headers: Record<string, string>,
+    requestId?: string,
+    traceId?: string
 ): Promise<string> => {
-  
-  if (!apiURL) {    
-    logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid API URL: ${apiURL}`)
-    throw new ApiError(400,`Invalid API URL: ${apiURL}`)
-  }
+    if (!apiURL) {
+        logger.error(
+            `[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid API URL: ${apiURL}`
+        )
+        throw new ApiError(400, `Invalid API URL: ${apiURL}`)
+    }
 
-  try {
-    // Make the POST request to the microservice
-    const response = await fetch(apiURL, {
-      body: JSON.stringify(command),
-      headers: {
-        ...headers,
-        "Content-Type": "application/json",
-      },
-      method: "POST",
-    })
+    try {
+        // Make the POST request to the microservice
+        const response = await fetch(apiURL, {
+            body: JSON.stringify(command),
+            headers: {
+                ...headers,
+                "Content-Type": "application/json",
+            },
+            method: "POST",
+        })
 
-    // Check if the request was successful
-    if (!response.ok) {
-      let errorData: ErrorResponse;
-      try {
-        errorData = await response.json() as ErrorResponse;
-      } catch (parseError) {
-        if (parseError instanceof Error) {
-          logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response: ${parseError.message}`);
-        } else {
-          logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response`);
+        // Check if the request was successful
+        if (!response.ok) {
+            let errorData: ErrorResponse
+            try {
+                errorData = (await response.json()) as ErrorResponse
+            } catch (parseError) {
+                if (parseError instanceof Error) {
+                    logger.error(
+                        `[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response: ${parseError.message}`
+                    )
+                } else {
+                    logger.error(
+                        `[RequestId: ${requestId}], [TraceId: ${traceId}], Failed to parse error response`
+                    )
+                }
+                throw new ApiError(
+                    response.status,
+                    `Command request failed with status ${response.status}`
+                )
+            }
+
+            let errorMessage = `Command request failed with status ${response.status}`
+
+            if (errorData.description) {
+                errorMessage = errorData.description
+            }
+
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], ${errorMessage}`
+            )
+            throw new ApiError(response.status, errorMessage)
         }
-        throw new ApiError(response.status, `Command request failed with status ${response.status}`);
-      }
 
-      let errorMessage = `Command request failed with status ${response.status}`;
+        // Parse the response JSON
+        const data = (await response.json()) as ResponseData
+        if (!data.result) {
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid response format: "result" property is missing`
+            )
+            throw new ApiError(
+                400,
+                'Invalid response format: "result" property is missing'
+            )
+        }
 
-      if (errorData.description) {
-        errorMessage = errorData.description
-      }
-
-      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], ${errorMessage}`);
-      throw new ApiError(response.status, errorMessage);
+        // Return the result from the response
+        return data.result
+    } catch (error) {
+        if (error instanceof ApiError) {
+            throw error
+        } else if (error instanceof Error) {
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error: ${error.message}`
+            )
+            throw new ApiError(500, `Unexpected error: ${error.message}`)
+        } else {
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error`
+            )
+            throw new ApiError(500, `Unexpected error`)
+        }
     }
-
-    // Parse the response JSON
-    const data = await response.json() as ResponseData
-    if (!data.result) {
-      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid response format: "result" property is missing`)
-      throw new ApiError(400,'Invalid response format: "result" property is missing')
-    }
-
-    // Return the result from the response
-    return data.result
-  } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    } else if (error instanceof Error) {
-      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error: ${error.message}`);
-      throw new ApiError(500, `Unexpected error: ${error.message}`);
-    } else {
-      logger.error(`[RequestId: ${requestId}], [TraceId: ${traceId}], Unexpected error`);
-      throw new ApiError(500, `Unexpected error`);
-    }
-  }
 }
 
 export default fetchResult

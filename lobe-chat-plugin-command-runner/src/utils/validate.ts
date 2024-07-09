@@ -8,8 +8,8 @@
  * @date 2024-06-18
  * @copyright 2024 Translucent Computing Inc
  */
-import { Request, Response, NextFunction } from 'express';
-import { validationResult } from 'express-validator';
+import { Request, Response, NextFunction } from "express"
+import { validationResult } from "express-validator"
 
 /**
  * Validation middleware for Express applications.
@@ -20,11 +20,11 @@ import { validationResult } from 'express-validator';
  */
 export const validate = (validations: any[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
-        await Promise.all(validations.map((validation) => validation.run(req)));
-        const errors = validationResult(req);
+        await Promise.all(validations.map((validation) => validation.run(req)))
+        const errors = validationResult(req)
         if (errors.isEmpty()) {
-            return next();
+            return next()
         }
-        res.status(400).json({ errors: errors.array() });
-    };
-};
+        res.status(400).json({ errors: errors.array() })
+    }
+}

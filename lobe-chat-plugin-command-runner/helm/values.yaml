@@ -82,6 +82,8 @@ extraEnvVars:
     value: "3200"
   - name: "KUBERT_KEYCLOAK_CLIENT"
     value: "lobechat"
+  - name: "KEYCLOAK_ISSUER_URL"
+    value: "https://${_KEYCLOAK_DOMAIN}/realms/${_KEYCLOAK_OPS_REALM}"
 metrics:
   enabled: true
   serviceMonitor:

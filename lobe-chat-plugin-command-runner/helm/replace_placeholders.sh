@@ -73,6 +73,14 @@ while [ $# -gt 0 ]; do
       _PROM_LABEL_VALUE=$2
       shift 2
       ;;
+    --keycloak-domain)
+      _KEYCLOAK_DOMAIN=$2
+      shift 2
+      ;;
+    --keycloak-ops-realm)
+      _KEYCLOAK_OPS_REALM=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -90,6 +98,9 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_COMMAND_RUNNER_HOSTNAME}" "$_COMMAN
 replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"
+replace_placeholder "$VALUES_YAML_PATH" "\${_KEYCLOAK_DOMAIN}" "$_KEYCLOAK_DOMAIN"
+replace_placeholder "$VALUES_YAML_PATH" "\${_KEYCLOAK_OPS_REALM}" "$_KEYCLOAK_OPS_REALM"
+
 
 # Replace placeholders in the manifest.json file
 replace_placeholder "$MANIFEST_JSON" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"

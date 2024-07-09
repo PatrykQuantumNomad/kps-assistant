@@ -7,35 +7,35 @@
  *
  * @version 1.0.0
  * @date 2024-06-18
-* @copyright 2024 Translucent Computing Inc
+ * @copyright 2024 Translucent Computing Inc
  */
-import 'http';
+import "http"
 
 export {}
 
 declare global {
-  namespace Express {
-    interface Request {
-      /**
-       * A unique ID assigned to each request for tracking and logging purposes.
-       */
-      requestId?: string;
+    namespace Express {
+        interface Request {
+            /**
+             * A unique ID assigned to each request for tracking and logging purposes.
+             */
+            requestId?: string
+        }
     }
-  }
 }
 
-declare module 'http' {
-  interface IncomingHttpHeaders {
-    /**
-     * Custom header for trace ID.
-     * @type {string | undefined}
-     */
-    "x-lobe-trace"?: string;
+declare module "http" {
+    interface IncomingHttpHeaders {
+        /**
+         * Custom header for trace ID.
+         * @type {string | undefined}
+         */
+        "x-lobe-trace"?: string
 
-    /**
-     * Custom header for authentication token.
-     * @type {string | undefined}
-     */
-    "x-lobe-chat-auth"?: string;
-  }
+        /**
+         * Custom header for authentication token.
+         * @type {string | undefined}
+         */
+        "x-lobe-chat-auth"?: string
+    }
 }

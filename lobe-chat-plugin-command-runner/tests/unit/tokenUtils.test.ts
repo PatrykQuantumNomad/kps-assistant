@@ -1,66 +1,112 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import jwt from 'jsonwebtoken';
-import { validateAndDecodeToken } from '../../src/utils/tokenUtils';
-import { ApiError } from '../../src/utils/errors';
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import jwt from "jsonwebtoken"
+import { validateAndDecodeToken } from "../../src/utils/tokenUtils"
+import { ApiError } from "../../src/utils/errors"
 
-vi.mock('jsonwebtoken');
+vi.mock("jsonwebtoken")
+vi.mock("@src/config.js", () => ({
+    KEYCLOAK_ISSUER_URL: "https://your-keycloak-url/realms/your-realm",
+}))
 
-describe('validateAndDecodeToken', () => {
-  const mockToken = 'mock-token';
-  const mockAccessToken = 'mock-access-token';
-  const validDecodedToken = { accessToken: mockAccessToken };
-  const validDecodedAccessToken = { azp: 'lobechat', exp: Math.floor(Date.now() / 1000) + 60 };
+// Mocking jwks-rsa with a module factory
+vi.mock("jwks-rsa", () => {
+    const mockJwksClient = {
+        getSigningKey: vi.fn(),
+    }
+    return {
+        __esModule: true,
+        default: () => mockJwksClient,
+    }
+})
 
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
+// Importing after mocking
+import { default as mockJwksClient } from "jwks-rsa"
 
-  it('should throw an error if the outer token is invalid', () => {
-    vi.mocked(jwt.decode).mockReturnValue(null);
+describe("validateAndDecodeToken", () => {
+    const mockToken = "mock-token"
+    const mockAccessToken = "mock-access-token"
+    const validDecodedToken = { accessToken: mockAccessToken }
+    const validDecodedAccessToken = {
+        azp: "lobechat",
+        exp: Math.floor(Date.now() / 1000) + 60,
+    }
 
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow(ApiError);
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow('Invalid JWT token');
-  });
+    beforeEach(() => {
+        vi.resetAllMocks()
+    })
 
-  it('should throw an error if the accessToken is missing', () => {
-    vi.mocked(jwt.decode).mockReturnValue({});
+    it("should throw an error if the outer token is invalid", async () => {
+        vi.mocked(jwt.decode).mockReturnValue(null)
 
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow(ApiError);
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow('Missing accessToken in JWT token');
-  });
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow(ApiError)
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow("Invalid JWT token")
+    })
 
-  it('should throw an error if the accessToken is invalid', () => {
-    vi.mocked(jwt.decode)
-      .mockImplementationOnce(() => validDecodedToken) // Mock jwt.decode for the outer token to return validDecodedToken
-      .mockImplementationOnce(() => null); // Mock jwt.decode for the accessToken to return null
-          
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow('Invalid accessToken in JWT token');
-  });
+    it("should throw an error if the accessToken is missing", async () => {
+        vi.mocked(jwt.decode).mockReturnValue({})
 
-  it('should throw an error if the accessToken is expired', () => {
-    const expiredAccessToken = { azp: 'lobechat', exp: Math.floor(Date.now() / 1000) - 60 };
-    vi.mocked(jwt.decode)
-      .mockImplementationOnce(() => validDecodedToken)
-      .mockImplementationOnce(() => expiredAccessToken);
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow(ApiError)
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow("Missing accessToken in JWT token")
+    })
 
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow('Access token is expired');
-  });
+    it("should throw an error if the accessToken is invalid", async () => {
+        vi.mocked(jwt.decode)
+            .mockImplementationOnce(() => validDecodedToken) // Mock jwt.decode for the outer token to return validDecodedToken
+            .mockImplementationOnce(() => null) // Mock jwt.decode for the accessToken to return null
 
-  it('should throw an error if the client in the accessToken is invalid', () => {
-    const invalidClientAccessToken = { azp: 'invalid-client', exp: Math.floor(Date.now() / 1000) + 60 };
-    vi.mocked(jwt.decode)
-      .mockImplementationOnce(() => validDecodedToken)
-      .mockImplementationOnce(() => invalidClientAccessToken);
+        // Mock jwt.verify to call the callback with an error
+        vi.mocked(jwt.verify).mockImplementation(
+            (token, getKey, options, callback) => {
+                callback(new Error("Invalid accessToken"), null)
+            }
+        )
 
-    expect(() => validateAndDecodeToken(mockToken, 'lobechat')).toThrow('Invalid client in accessToken');
-  });
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow("Invalid Access Token")
+    })
 
-  it('should return the decoded accessToken if it is valid', () => {
-    vi.mocked(jwt.decode)
-      .mockImplementationOnce(() => validDecodedToken)
-      .mockImplementationOnce(() => validDecodedAccessToken);
+    it("should throw an error if the client in the accessToken is invalid", async () => {
+        const invalidClientAccessToken = {
+            azp: "invalid-client",
+            exp: Math.floor(Date.now() / 1000) + 60,
+        }
+        vi.mocked(jwt.decode)
+            .mockImplementationOnce(() => validDecodedToken)
+            .mockImplementationOnce(() => invalidClientAccessToken)
 
-    const result = validateAndDecodeToken(mockToken, 'lobechat');
-    expect(result).toEqual(validDecodedAccessToken);
-  });
-});
+        // Mock jwt.verify to call the callback with the invalid client access token
+        vi.mocked(jwt.verify).mockImplementation(
+            (token, getKey, options, callback) => {
+                callback(null, invalidClientAccessToken)
+            }
+        )
+
+        await expect(
+            validateAndDecodeToken(mockToken, "lobechat")
+        ).rejects.toThrow("Invalid client in accessToken")
+    })
+
+    it("should return the decoded accessToken if it is valid", async () => {
+        vi.mocked(jwt.decode)
+            .mockImplementationOnce(() => validDecodedToken)
+            .mockImplementationOnce(() => validDecodedAccessToken)
+
+        vi.mocked(jwt.verify).mockImplementation(
+            (token, getKey, options, callback) => {
+                callback(null, validDecodedAccessToken)
+            }
+        )
+
+        const result = await validateAndDecodeToken(mockToken, "lobechat")
+        expect(result).toEqual(validDecodedAccessToken)
+    })
+})

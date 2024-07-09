@@ -6,7 +6,6 @@
  * @copyright 2024 Translucent Computing Inc
  */
 
-
 /**
  * @class ApiError
  * @extends Error
@@ -19,12 +18,17 @@
 export class ApiError extends Error {
     status: number
     success: boolean
-    details?: any;
+    details?: any
 
-    constructor(status: number, message: string, success: boolean = false,  details?: any) {
+    constructor(
+        status: number,
+        message: string,
+        success: boolean = false,
+        details?: any
+    ) {
         super(message)
         this.status = status
         this.success = success
-        this.details = details;
+        this.details = details
     }
 }
