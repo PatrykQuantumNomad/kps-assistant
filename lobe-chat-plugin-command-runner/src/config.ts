@@ -44,9 +44,14 @@ export const IS_KUBE = process.env.IS_KUBE
 export const KEYCLOAK_ISSUER_URL = process.env.KEYCLOAK_ISSUER_URL
 
 /**
- * The required Keycloak client id
+ * The keycloak client id
  */
-export const KUBERT_KEYCLOAK_CLIENT = process.env.KUBERT_KEYCLOAK_CLIENT
+export const KEYCLOAK_CLIENT_ID = process.env.KEYCLOAK_CLIENT_ID
+
+/**
+ * The keycloak prefix role
+ */
+export const KEYCLOAK_PREFIX_ROLE = process.env.KEYCLOAK_PREFIX_ROLE
 
 /**
  * API URLs

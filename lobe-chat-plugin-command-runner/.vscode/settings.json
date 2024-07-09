@@ -24,5 +24,6 @@
     "typescript.preferences.quoteStyle": "single",
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "typescript.enablePromptUseWorkspaceTsdk": true
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "cSpell.words": ["JWKS", "LOBECHAT"]
 }

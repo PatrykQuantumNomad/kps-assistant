@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import jwt from "jsonwebtoken"
+import jwt, { TokenExpiredError } from "jsonwebtoken"
 import { validateAndDecodeToken } from "../../src/utils/tokenUtils"
 import { ApiError } from "../../src/utils/errors"
 
 vi.mock("jsonwebtoken")
-vi.mock("@src/config.js", () => ({
-    KEYCLOAK_ISSUER_URL: "https://your-keycloak-url/realms/your-realm",
-}))
+
+const KEYCLOAK_ISSUER_URL = "https://your-keycloak-url/realms/your-realm"
+const KEYCLOAK_PREFIX_ROLE = "kubert-assistant-"
 
 // Mocking jwks-rsa with a module factory
 vi.mock("jwks-rsa", () => {
@@ -28,7 +28,11 @@ describe("validateAndDecodeToken", () => {
     const validDecodedToken = { accessToken: mockAccessToken }
     const validDecodedAccessToken = {
         azp: "lobechat",
-        exp: Math.floor(Date.now() / 1000) + 60,
+        resource_access: {
+            lobechat: {
+                roles: ["kubert-assistant-view"],
+            },
+        },
     }
 
     beforeEach(() => {
@@ -39,10 +43,20 @@ describe("validateAndDecodeToken", () => {
         vi.mocked(jwt.decode).mockReturnValue(null)
 
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow(ApiError)
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow("Invalid JWT token")
     })
 
@@ -50,10 +64,20 @@ describe("validateAndDecodeToken", () => {
         vi.mocked(jwt.decode).mockReturnValue({})
 
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow(ApiError)
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow("Missing accessToken in JWT token")
     })
 
@@ -70,7 +94,12 @@ describe("validateAndDecodeToken", () => {
         )
 
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow("Invalid Access Token")
     })
 
@@ -91,7 +120,12 @@ describe("validateAndDecodeToken", () => {
         )
 
         await expect(
-            validateAndDecodeToken(mockToken, "lobechat")
+            validateAndDecodeToken(
+                mockToken,
+                KEYCLOAK_ISSUER_URL,
+                "lobechat",
+                KEYCLOAK_PREFIX_ROLE
+            )
         ).rejects.toThrow("Invalid client in accessToken")
     })
 
@@ -106,7 +140,12 @@ describe("validateAndDecodeToken", () => {
             }
         )
 
-        const result = await validateAndDecodeToken(mockToken, "lobechat")
+        const result = await validateAndDecodeToken(
+            mockToken,
+            KEYCLOAK_ISSUER_URL,
+            "lobechat",
+            KEYCLOAK_PREFIX_ROLE
+        )
         expect(result).toEqual(validDecodedAccessToken)
     })
 })

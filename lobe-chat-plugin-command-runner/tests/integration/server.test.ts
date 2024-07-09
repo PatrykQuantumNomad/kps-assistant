@@ -13,8 +13,9 @@ const keycloakIssuerUrl = "http://keycloak.mock"
 
 // Mock the configuration module
 vi.mock("../../src/config", () => ({
-    KUBERT_KEYCLOAK_CLIENT: "lobechat",
+    KEYCLOAK_CLIENT_ID: "lobechat",
     KEYCLOAK_ISSUER_URL: "http://keycloak.mock",
+    KEYCLOAK_PREFIX_ROLE: "kubert-assistant-",
     BASE_URL_KUBECTL: "http://mock-kubectl-service",
     BASE_URL_POPEYE: "http://mock-popeye-service",
     BASE_URL_COST: "http://mock-cost-service",
@@ -71,6 +72,11 @@ describe("Server API Endpoints", () => {
                 if (token === "inner-mock-token") {
                     callback(null, {
                         azp: "lobechat",
+                        resource_access: {
+                            lobechat: {
+                                roles: ["kubert-assistant-view"],
+                            },
+                        },
                     })
                 } else {
                     callback(new Error("Invalid token"))
@@ -116,6 +122,11 @@ describe("Server API Endpoints", () => {
             } else if (token === "inner-mock-token") {
                 return {
                     azp: "lobechat",
+                    resource_access: {
+                        lobechat: {
+                            roles: ["kubert-assistant-view"],
+                        },
+                    },
                 } // valid token
             }
             return null

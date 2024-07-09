@@ -13,8 +13,9 @@ import { ApiError } from "../utils/errors.js"
 import fetchResult from "./fetch.js"
 import { validateAndDecodeToken } from "../utils/tokenUtils.js"
 import {
-    KUBERT_KEYCLOAK_CLIENT,
     KEYCLOAK_ISSUER_URL,
+    KEYCLOAK_CLIENT_ID,
+    KEYCLOAK_PREFIX_ROLE,
     getApiUrl,
 } from "../config.js"
 
@@ -43,26 +44,33 @@ export default async (req: Request, res: Response) => {
             throw new ApiError(401, "Missing security header")
         }
 
-        // Validate and decode the token
-        if (!KUBERT_KEYCLOAK_CLIENT) {
+        if (!KEYCLOAK_CLIENT_ID) {
             logger.error(
-                `[RequestId: ${requestId}], [TraceId: ${traceId}], Client Not provided.`
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Client Id Not provided.`
             )
-            throw new ApiError(401, "Client Not provided.")
+            throw new ApiError(401, "Client Id not provided.")
         }
 
         if (!KEYCLOAK_ISSUER_URL) {
             logger.error(
                 `[RequestId: ${requestId}], [TraceId: ${traceId}], Token issuer Not provided.`
             )
-            throw new ApiError(401, " Token issuer Not provided.")
+            throw new ApiError(401, "Token issuer Not provided.")
         }
 
-        // Check authentication
+        if (!KEYCLOAK_PREFIX_ROLE) {
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Role prefix Not provided.`
+            )
+            throw new ApiError(401, "Role prefix Not provided.")
+        }
+
+        // Validate and decode the token
         await validateAndDecodeToken(
             authHeader,
-            KUBERT_KEYCLOAK_CLIENT,
             KEYCLOAK_ISSUER_URL,
+            KEYCLOAK_CLIENT_ID,
+            KEYCLOAK_PREFIX_ROLE,
             requestId,
             traceId
         )

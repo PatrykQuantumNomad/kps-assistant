@@ -18,10 +18,24 @@ interface DecodedToken {
     azp?: string
 }
 
+interface ResourceAccess {
+    [key: string]: {
+        roles: string[]
+    }
+}
+
 interface DecodedAccessToken {
-    exp?: number
-    azp?: string
-    sub?: string
+    exp: number
+    azp: string
+    sub: string
+    realm_access: {
+        roles: string[]
+    }
+    resource_access: ResourceAccess
+}
+
+interface KeycloakTokenResponse {
+    access_token: string
 }
 
 /**
@@ -66,8 +80,9 @@ function getKey(
  * field, and ensures it is not expired and matches the expected client.
  *
  * @param {string} token - The JWT token to be validated and decoded.
- * @param {string} expectedClient - The expected client ID (azp) to validate against.
  * @param {string} issuerUrl - The token issuer URL.
+ * @param {string} clientId - Issuer client id.
+ * @param {string} requiredRolesPrefix - The prefix required roles to access the resource.
  * @param {string} [requestId] - An optional unique ID for the request for tracking purposes.
  * @param {string} [traceId] - An optional trace ID for the request for debugging purposes.
  * @returns {Promise<DecodedAccessToken>} The decoded access token.
@@ -75,8 +90,9 @@ function getKey(
  */
 export const validateAndDecodeToken = async (
     token: string,
-    expectedClient: string,
     issuerUrl: string,
+    clientId: string,
+    requiredRolesPrefix: string,
     requestId?: string,
     traceId?: string
 ): Promise<DecodedAccessToken> => {
@@ -128,11 +144,20 @@ export const validateAndDecodeToken = async (
         )
 
         // Validate the client (azp) in the accessToken
-        if (decodedAccessToken.azp !== expectedClient) {
+        if (decodedAccessToken.azp !== clientId) {
             logger.error(
                 `[RequestId: ${requestId}], [TraceId: ${traceId}], Invalid client in accessToken`
             )
             throw new ApiError(401, "Invalid client in accessToken")
+        }
+
+        // Role-Based Access Control
+        const roles = decodedAccessToken.resource_access[clientId]?.roles || []
+        if (!roles.some((role) => role.startsWith(requiredRolesPrefix))) {
+            logger.error(
+                `[RequestId: ${requestId}], [TraceId: ${traceId}], Insufficient permissions`
+            )
+            throw new ApiError(403, "Insufficient permissions")
         }
 
         return decodedAccessToken

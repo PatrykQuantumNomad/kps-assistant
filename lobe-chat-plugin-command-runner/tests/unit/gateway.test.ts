@@ -8,8 +8,9 @@ import createFetchMock from "vitest-fetch-mock"
 
 // Mock environment variables
 vi.mock("../../src/config", () => ({
-    KUBERT_KEYCLOAK_CLIENT: "lobechat",
-    KEYCLOAK_ISSUER_URL: "http://something.com",
+    KEYCLOAK_CLIENT_ID: "lobechat",
+    KEYCLOAK_ISSUER_URL: "http://keycloak.mock",
+    KEYCLOAK_PREFIX_ROLE: "kubert-assistant-",
     BASE_URL_KUBECTL: "http://mock-kubectl-service",
     BASE_URL_POPEYE: "http://mock-popeye-service",
     BASE_URL_COST: "http://mock-cost-service",
