@@ -16,6 +16,7 @@ steps:
           - "_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}"
           - "_KEYCLOAK_DOMAIN=${_KEYCLOAK_DOMAIN}"
           - "_KEYCLOAK_OPS_REALM=${_KEYCLOAK_OPS_REALM}"
+          - "_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}"
       dir: "lobe-chat-plugin-command-runner/"
 
     # Step 2: Build the Docker image

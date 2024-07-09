@@ -81,6 +81,10 @@ while [ $# -gt 0 ]; do
       _KEYCLOAK_OPS_REALM=$2
       shift 2
       ;;
+    --lobe-chat-secret)
+      _LOBE_CHAT_SECRET=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -100,6 +104,7 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"
 replace_placeholder "$VALUES_YAML_PATH" "\${_KEYCLOAK_DOMAIN}" "$_KEYCLOAK_DOMAIN"
 replace_placeholder "$VALUES_YAML_PATH" "\${_KEYCLOAK_OPS_REALM}" "$_KEYCLOAK_OPS_REALM"
+replace_placeholder "$VALUES_YAML_PATH" "\${_LOBE_CHAT_SECRET}" "$_LOBE_CHAT_SECRET"
 
 
 # Replace placeholders in the manifest.json file
