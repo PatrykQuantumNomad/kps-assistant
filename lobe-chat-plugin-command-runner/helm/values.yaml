@@ -85,6 +85,8 @@ extraEnvVars:
       value: "3200"
     - name: "KEYCLOAK_ISSUER_URL"
       value: "https://${_KEYCLOAK_DOMAIN}/realms/${_KEYCLOAK_OPS_REALM}"
+    - name: "KEYCLOAK_PREFIX_ROLE"
+      value: "kubert-assistant-"
 metrics:
     enabled: true
     serviceMonitor:
