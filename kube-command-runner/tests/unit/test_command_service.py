@@ -86,3 +86,24 @@ async def test_execute_piped_command_error():
         with pytest.raises(CommandExecutionError) as excinfo:
             await CommandService.execute_command(command)
         assert "non-zero exit status" in str(excinfo.value.description)
+
+
+@pytest.mark.asyncio
+async def test_execute_piped_kubectl_command_success():
+    """Test successful execution of a piped kubectl command."""
+
+    command = ["kubectl", "get", "ns", "|", "grep", "Hello"]
+    expected_output = "Hello"
+
+    with patch("asyncio.create_subprocess_exec", new_callable=AsyncMock) as mock_exec:
+        mock_proc1 = AsyncMock()
+        mock_proc1.communicate.return_value = (expected_output.encode(), b"")
+        mock_proc1.returncode = 0
+        mock_proc2 = AsyncMock()
+        mock_proc2.communicate.return_value = (expected_output.encode(), b"")
+        mock_proc2.returncode = 0
+
+        mock_exec.side_effect = [mock_proc1, mock_proc2]
+
+        output = await CommandService.execute_command(command)
+        assert output == expected_output

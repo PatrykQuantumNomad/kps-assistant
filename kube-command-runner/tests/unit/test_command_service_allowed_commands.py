@@ -93,6 +93,10 @@ async def test_process_kubectl_command():
     modified_command = await CommandProcessingService.process_kubectl_command(command)
     assert modified_command == shlex.split("kubectl logs mypod --tail 50")
 
+    command = shlex.split("kubectl get pods | wc -l")
+    modified_command = await CommandProcessingService.process_kubectl_command(command)
+    assert modified_command == shlex.split("kubectl get pods -o yaml | wc -l")
+
 
 @pytest.mark.asyncio
 async def test_yaml_to_markdown():

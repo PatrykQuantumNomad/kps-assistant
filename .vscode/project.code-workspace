@@ -19,7 +19,11 @@
       {
         "name": "Observability Tool",
         "path": "../observability-tool/"
-      }          
+      },
+      {
+        "name": "SQL Server Runner",
+        "path": "../sql-server-runner"
+      }
     ],
     "settings": {
       "workbench.editor.enablePreview": false,

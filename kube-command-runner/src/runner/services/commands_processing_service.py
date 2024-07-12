@@ -115,20 +115,36 @@ class CommandProcessingService:
         Returns:
             List[str]: The modified command string with additional flags added if applicable.
         """
-        command = COMMANDS["kubectl"][command_list[1]]
+        # Find the index of the pipe if it exists
+        pipe_index = None
+        if "|" in command_list:
+            pipe_index = command_list.index("|")
+
+        # Determine the relevant part of the command list to check and modify
+        kubectl_command = command_list if pipe_index is None else command_list[:pipe_index]
+
+        # Only process commands that start with "kubectl"
+        if kubectl_command[0] != "kubectl":
+            return command_list
+
+        command = COMMANDS["kubectl"][kubectl_command[1]]
 
         if command["allowed"]:
             if (
                 command["yaml_supported"]
-                and "-o" not in command_list
-                and not any(part.startswith("--output=") for part in command_list)
+                and "-o" not in kubectl_command
+                and not any(part.startswith("--output=") for part in kubectl_command)
             ):
-                command_list.append("-o")
-                command_list.append("yaml")
+                kubectl_command.append("-o")
+                kubectl_command.append("yaml")
 
-            if command_list[1] == "logs" and "--tail" not in command_list:
-                command_list.append("--tail")
-                command_list.append("50")
+            if kubectl_command[1] == "logs" and "--tail" not in kubectl_command:
+                kubectl_command.append("--tail")
+                kubectl_command.append("50")
+
+        # Reconstruct the command list with the modified kubectl command
+        if pipe_index is not None:
+            command_list = kubectl_command + command_list[pipe_index:]
 
         return command_list
 
