@@ -6,7 +6,7 @@
  * @copyright 2024 Translucent Computing Inc
  */
 
-import { RequestData, ResponseData, ErrorResponse } from "../utils/type.js"
+import { ResponseData, ErrorResponse } from "../utils/type.js"
 import { ApiError } from "../utils/errors.js"
 import logger from "../utils/logger.js"
 
@@ -15,7 +15,7 @@ import logger from "../utils/logger.js"
  * @description Posts the command to a microservice and returns the execution results.
  *
  * @param {string} apiURL - The endpoint used to execute the command.
- * @param {RequestData} command - The command to be executed by the microservice.
+ * @param {any} command - The command to be executed by the microservice.
  * @param {Record<string, string>} headers - The headers to include in the request.
  * @param {string} [requestId] - An optional unique ID for the request for tracking purposes.
  * @param {string} [traceId] - An optional trace ID for the request for debugging purposes.
@@ -25,7 +25,7 @@ import logger from "../utils/logger.js"
  */
 const fetchResult = async (
     apiURL: string,
-    command: RequestData,
+    command: any,
     headers: Record<string, string>,
     requestId?: string,
     traceId?: string

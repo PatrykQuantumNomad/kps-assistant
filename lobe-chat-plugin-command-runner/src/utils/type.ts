@@ -55,6 +55,7 @@ export enum API {
     executePopeye = "BASE_URL_POPEYE",
     executeCost = "BASE_URL_COST",
     executeHelm = "BASE_URL_HELM",
+    executeMSSQL = "BASE_URL_MSSQL",
 }
 /* eslint-enable no-unused-vars */
 

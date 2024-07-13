@@ -61,6 +61,10 @@ while [ $# -gt 0 ]; do
       _COMMAND_RUNNER_HOSTNAME=$2
       shift 2
       ;;
+    --mssql-command-runner-hostname)
+      _MSSQL_COMMAND_RUNNER_HOSTNAME=$2
+      shift 2
+      ;;
     --lobechat-hostname)
       _LOBECHAT_HOSTNAME=$2
       shift 2
@@ -98,7 +102,10 @@ replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
 replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_CLASS_NAME}" "$_INGRESS_CLASS_NAME"
 replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
 replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
+
 replace_placeholder "$VALUES_YAML_PATH" "\${_COMMAND_RUNNER_HOSTNAME}" "$_COMMAND_RUNNER_HOSTNAME"
+replace_placeholder "$VALUES_YAML_PATH" "\${_MSSQL_COMMAND_RUNNER_HOSTNAME}" "$_MSSQL_COMMAND_RUNNER_HOSTNAME"
+
 replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_KEY}" "$_PROM_LABEL_KEY"
 replace_placeholder "$VALUES_YAML_PATH" "\${_PROM_LABEL_VALUE}" "$_PROM_LABEL_VALUE"

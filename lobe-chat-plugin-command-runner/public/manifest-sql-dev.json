@@ -1,0 +1,41 @@
+{
+    "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
+    "api": [
+        {
+            "url": "http://localhost:3400/api/mssql",
+            "name": "executeMSSQL",
+            "description": "Executes Microsoft SQL Server SQL commands.",
+            "parameters": {
+                "properties": {
+                    "command": {
+                        "description": "Full SQL command to execute.",
+                        "type": "string"
+                    },
+                    "is_export": {
+                        "description": "Flag to indicate if the should be an export.",
+                        "type": "boolean"
+                    },
+                    "is_image": {
+                        "description": "Flag to indicate if SQL should be converted to an image.",
+                        "type": "boolean"
+                    }
+                },
+                "required": ["command", "is_export", "is_image"],
+                "type": "object"
+            }
+        }
+    ],
+    "author": "Patryk Golabek",
+    "createdAt": "2024-07-12",
+    "gateway": "http://localhost:3400/api/gateway",
+    "homepage": "",
+    "identifier": "kubert-ms-sql-command-runner-dev",
+    "meta": {
+        "avatar": "🚀",
+        "tags": ["Kubert", "DevOps", "Kubernetes"],
+        "title": "Kubert MS SQL Server Command Runner DEV",
+        "description": "This is a Kubert plugin to execute SQL commands in MS SQL Server database."
+    },
+    "version": "1",
+    "type": "markdown"
+}

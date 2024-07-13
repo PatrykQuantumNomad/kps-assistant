@@ -60,6 +60,7 @@ export const BASE_URL_KUBECTL = process.env.BASE_URL_KUBECTL
 export const BASE_URL_POPEYE = process.env.BASE_URL_POPEYE
 export const BASE_URL_COST = process.env.BASE_URL_COST
 export const BASE_URL_HELM = process.env.BASE_URL_HELM
+export const BASE_URL_MSSQL = process.env.BASE_URL_MSSQL
 
 /**
  * Helper to choose API URL base on name
@@ -77,6 +78,8 @@ export const getApiUrl = (apiName) => {
             return BASE_URL_COST
         case "executeHelm":
             return BASE_URL_HELM
+        case "executeMSSQL":
+            return BASE_URL_MSSQL
         default:
             throw new Error(`Invalid API name: ${apiName}`)
     }

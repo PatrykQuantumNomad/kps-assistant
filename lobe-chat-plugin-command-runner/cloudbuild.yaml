@@ -11,6 +11,7 @@ steps:
           - "_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}"
           - "_CLUSTER_ISSUER=${_CLUSTER_ISSUER}"
           - "_COMMAND_RUNNER_HOSTNAME=${_COMMAND_RUNNER_HOSTNAME}"
+          - "_MSSQL_COMMAND_RUNNER_HOSTNAME=${_MSSQL_COMMAND_RUNNER_HOSTNAME}"
           - "_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}"
           - "_PROM_LABEL_KEY=${_PROM_LABEL_KEY}"
           - "_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}"
@@ -66,6 +67,7 @@ steps:
 substitutions:
     _INGRESS_HOSTNAME: plugin-runner.kubert.tekstackapps.com
     _COMMAND_RUNNER_HOSTNAME: command-runner-workload-app.kubert-assistant.svc.cluster.local:8080
+    _MSSQL_COMMAND_RUNNER_HOSTNAME: mssql-command-runner-workload-app.kubert-assistant.svc.cluster.local:8080
     _LOBECHAT_HOSTNAME: ai.kubert.tekstackapps.com
     _NAMESPACE: kubert-assistant
     _CHART: workload-app

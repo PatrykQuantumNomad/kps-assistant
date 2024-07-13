@@ -95,7 +95,6 @@ export default async (req: Request, res: Response) => {
             )
         }
 
-        const { command } = parsedArgs
         const api = API[apiName as keyof typeof API]
 
         if (!api) {
@@ -122,7 +121,7 @@ export default async (req: Request, res: Response) => {
         // Make the API request
         const apiResponse = await fetchResult(
             apiURL,
-            { command },
+            parsedArgs,
             secureHeaders,
             requestId,
             traceId
