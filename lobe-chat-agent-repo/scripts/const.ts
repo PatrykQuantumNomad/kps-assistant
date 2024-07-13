@@ -8,6 +8,7 @@ export const __dirname = dirname(__filename);
 export const root = resolve(__dirname, '..');
 
 export const agentsDir = resolve(root, './src');
+export const imageDir = resolve(root, './src/images');
 export const schemasDir = resolve(root, './schema');
 export const localesDir = resolve(root, './locales');
 export const publicDir = resolve(root, './public');
@@ -19,8 +20,8 @@ export const templatePath = resolve(root, 'agent-template.json');
 export const templateFullPath = resolve(root, 'agent-template-full.json');
 
 export const indexPath = resolve(publicDir, 'index.json');
-
 export const indexCnPath = resolve(publicDir, 'index.zh-CN.json');
+export const indexImagesPath = resolve(publicDir, 'images');
 
 export const readmePath = resolve(root, 'README.md');
 

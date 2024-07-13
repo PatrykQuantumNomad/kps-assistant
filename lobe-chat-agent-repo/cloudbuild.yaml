@@ -1,17 +1,6 @@
 steps:
-  # Step 1: Install dependencies using bun
-  - name: 'imbios/bun-node:1.1.13-18-debian'
-    id: BunInstall
-    entrypoint: "/bin/sh"
-    args: 
-      - -c
-      - |
-        cd /workspace/lobe-chat-agent-repo
-        bun install
-        bun run build   
-    
-  # Step 2: Perform substitutions in values.yaml
-  - name: 'linuxserver/yq'
+  # Step 1: Perform substitutions in values.yaml
+  - name: 'alpine'
     id: Substitute
     entrypoint: "/bin/sh"
     args: ['-c', './helm/replace_placeholders.sh']
@@ -24,6 +13,17 @@ steps:
       - '_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}'
     dir: "lobe-chat-agent-repo"
 
+  # Step 2: Install dependencies using bun
+  - name: 'imbios/bun-node:1.1.13-18-debian'
+    id: BunInstall
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cd /workspace/lobe-chat-agent-repo
+        bun install
+        bun run build   
+    
   # Step 3: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
     id: Build

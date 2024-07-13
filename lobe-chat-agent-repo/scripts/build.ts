@@ -1,12 +1,12 @@
 import { consola } from 'consola';
 import { readJSONSync, writeJSONSync } from 'fs-extra';
 import { merge } from 'lodash-es';
-import { Dirent, existsSync } from 'node:fs';
+import { Dirent, existsSync, promises as fs  } from 'node:fs';
 import { resolve } from 'node:path';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 
 import { Parser } from './Parser';
-import { agents, config, localesDir, meta, publicDir, schemasDir } from './const';
+import { agents, config, localesDir, meta, publicDir, schemasDir, imageDir, indexImagesPath  } from './const';
 import { LobeAgent, lobeAgentSchema } from './schema/agentMeta';
 import { checkDir, checkJSON, findDuplicates, getLocaleAgentFileName } from './utils';
 
@@ -68,6 +68,7 @@ class Builder {
   run = async () => {
     this.buildSchema();
     await this.buildFullLocaleAgents();
+    await this.copyImages();
   };
 
   buildSchema = () => {
@@ -102,6 +103,26 @@ class Builder {
       const indexFileName = getLocaleAgentFileName('index', locale);
       writeJSONSync(resolve(publicDir, indexFileName), agentsIndex);
       consola.success(`build ${locale}`);
+    }
+  };
+
+  copyImages = async () => {
+    consola.start('copy images');
+    await this.copyDirectory(imageDir, indexImagesPath);
+    consola.success('images copied');
+  };
+
+  copyDirectory = async (src: string, dest: string) => {
+    await fs.mkdir(dest, { recursive: true });
+    const entries = await fs.readdir(src, { withFileTypes: true });
+    for (const entry of entries) {
+      const srcPath = resolve(src, entry.name);
+      const destPath = resolve(dest, entry.name);
+      if (entry.isDirectory()) {
+        await this.copyDirectory(srcPath, destPath);
+      } else {
+        await fs.copyFile(srcPath, destPath);
+      }
     }
   };
 }

@@ -3,8 +3,11 @@
 # Script to replace placeholders in Helm values.yaml file with actual values.
 # Supports testing without overwriting the main files.
 
+set -e
+
 # Path to the Helm values.yaml file
 VALUES_YAML_PATH="helm/values.yaml"
+AGENT_JSON_PATH="src/*.json"
 
 # Create temporary files for testing
 TESTING=false
@@ -14,13 +17,19 @@ if [ "$1" = "--test" ]; then
   cp "$VALUES_YAML_PATH" "${VALUES_YAML_PATH}.test"
   VALUES_YAML_PATH="${VALUES_YAML_PATH}.test"
   echo "Testing mode: Using temporary files ${VALUES_YAML_PATH}"
+
+  for json_file in $AGENT_JSON_PATH; do
+    cp "$json_file" "${json_file}.test"
+  done
+  AGENT_JSON_PATH="src/*.json.test"
+  echo "Testing mode: Using temporary files ${AGENT_JSON_PATH}"
 fi
 
 # Function to replace placeholders in a file
 replace_placeholder() {
-  local file=$1
-  local placeholder=$2
-  local value=$3
+  file=$1
+  placeholder=$2
+  value=$3
 
   # Detect OS and set sed command accordingly
   if [ "$(uname)" = "Darwin" ]; then
@@ -64,6 +73,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Ensure all required variables are set
+: "${_IMAGE:?Missing --image argument}"
+: "${SHORT_SHA:?Missing --sha argument}"
+: "${_INGRESS_CLASS_NAME:?Missing --ingress-class-name argument}"
+: "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
+: "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
+: "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
+
 # Replace placeholders in the values.yaml file
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
 replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
@@ -72,8 +89,17 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTN
 replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
 replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
 
+# Replace placeholders in the JSON files
+for json_file in $AGENT_JSON_PATH; do  
+  replace_placeholder "$json_file" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+done
+
+
 # Clean up temporary files after testing
 if [ "$TESTING" = true ]; then
   echo "Testing mode: Cleaning up temporary files"
-  rm "${VALUES_YAML_PATH}"  
+  rm "${VALUES_YAML_PATH}"
+  for json_file in $AGENT_JSON_PATH; do
+    rm "$json_file"
+  done
 fi
