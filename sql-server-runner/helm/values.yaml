@@ -1,0 +1,93 @@
+image:
+  repository: "${_IMAGE}"
+  tag: "${SHORT_SHA}"
+ingress:
+  enabled: false
+automountServiceAccountToken: true
+rbac:
+  create: true
+  create_cluster: true
+  rules_cluster:
+    - apiGroups: ["*"]
+      resources: ["*"]
+      verbs: ["get", "list", "create", "update", "patch", "delete"]
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 10000
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: null
+  runAsUser: 10001
+  runAsNonRoot: true
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+containerPortHttp: 3000
+deploymentAnnotations:
+    "secret.reloader.stakater.com/reload": ${_LOBE_CHAT_SECRET},${_DATABASE_SECRET}
+extraEnvVarsSecrets: 
+  - ${_LOBE_CHAT_SECRET}
+  - ${_DATABASE_SECRET}
+extraEnvVars: 
+  - name: HOST
+    value: "0.0.0.0"
+  - name: LOG_LEVEL
+    value: "debug"
+  - name: LOG_PATH
+    value: "logging.json"
+  - name: "APP_VERSION"
+    value: "${SHORT_SHA}"
+  - name: "DB_HOST"
+    value: "127.0.0.1" 
+  - name: "DB_PORT"
+    value: "1433"
+  - name: "DB_NAME"
+    value: "${_IMPORT_DATABASE_NAME}"
+resources:
+  limits:
+    cpu: "300m"
+    memory: 728Mi
+  requests:
+    cpu: "200m"
+    memory: 128Mi
+livenessProbe: {}
+readinessProbe: {}
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    port: http
+    path: /metrics
+    labels:
+      "${_PROM_LABEL_KEY}": "${_PROM_LABEL_VALUE}"
+extraVolumes:
+  - name: sql-client-sa
+    secret:
+      secretName: ${_DATABASE_SECRET}
+sidecars:
+  - name: cloud-sql-proxy
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.11.4    
+    args:
+      - "--credentials-file=/secrets/credentials.json"
+      - "--private-ip"
+      - "--structured-logs"
+      - "--address=0.0.0.0"
+      - "--http-address=0.0.0.0"
+      - "--port=1433"              
+      - "${_IMPORT_DATABASE_INSTANCE_PROJECT}:${_IMPORT_DATABASE_INSTANCE_REGION}:${_IMPORT_DATABASE_INSTANCE_NAME}"
+    securityContext:
+      runAsNonRoot: true
+    volumeMounts:
+    - name: sql-client-sa
+      mountPath: /secrets/
+      readOnly: true          
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu:    "200m"

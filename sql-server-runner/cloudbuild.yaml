@@ -1,0 +1,67 @@
+steps:
+  # Step 1: Perform substitutions in values.yaml
+  - name: 'alpine'
+    id: Substitute
+    entrypoint: 'sh'
+    args: ['-c', './replace_placeholders.sh']
+    secretEnv: ['DATABASE_PASS']
+    env:
+      - '_IMAGE=${_IMAGE}'
+      - 'SHORT_SHA=${SHORT_SHA}'      
+      - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
+      - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
+      - '_IMPORT_DATABASE_INSTANCE_NAME=${_IMPORT_DATABASE_INSTANCE_NAME}'
+      - '_IMPORT_DATABASE_INSTANCE_PROJECT=${_IMPORT_DATABASE_INSTANCE_PROJECT}'
+      - '_IMPORT_DATABASE_INSTANCE_REGION=${_IMPORT_DATABASE_INSTANCE_REGION}'
+      - '_IMPORT_DATABASE_NAME=${_IMPORT_DATABASE_NAME}'
+      - '_DATABASE_SECRET=${_DATABASE_SECRET}'
+      - '_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}'
+    dir: "sql-server-runner/"
+
+  # Step 2: Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Build
+    args: [
+      'build',
+      '--build-arg', 'ARCH=amd64',
+      '--tag', '${_IMAGE}:${SHORT_SHA}',
+      '.'
+    ]
+    dir: "sql-server-runner/"
+
+  # Step 3: Push the Docker image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Push
+    args: [
+      'push',
+      '${_IMAGE}:${SHORT_SHA}'
+    ]
+    
+  # Step 4: Install helm chart into GKE
+  - name: '${_HELM_BUILDER_IMAGE}'
+    id: Helm
+    args: ['upgrade', '--install', 'mssql-command-runner',
+      'oci://${_HELM_REPO}/${_CHART}',
+      '--version', '${_CHART_VERSION}',
+      '--namespace', '${_NAMESPACE}',
+      '-f', 'values.yaml',
+      '--timeout', '10m0s'
+    ]
+    env:
+      - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
+      - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
+      - 'USE_INTERNAL_IP=true'
+      - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
+      - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
+      - 'DEBUG=false'
+    dir: "sql-server-runner/helm"    
+substitutions:
+  _NAMESPACE: kubert-assistant
+  _CHART: workload-app
+  _CHART_VERSION: 1.0.11
+images:
+  - "${_IMAGE}:${SHORT_SHA}"
+options:
+  logging: CLOUD_LOGGING_ONLY
+  pool:
+    name: projects/tcinc-dev/locations/northamerica-northeast2/workerPools/kubert-pool
