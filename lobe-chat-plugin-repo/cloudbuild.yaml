@@ -1,16 +1,5 @@
 steps:
-  # Step 1: Install dependencies using bun
-  - name: 'imbios/bun-node:1.1.13-18-debian'
-    id: BunInstall
-    entrypoint: "/bin/sh"
-    args: 
-      - -c
-      - |
-        cd /workspace/lobe-chat-plugin-repo
-        bun install
-        bun run build   
-    
-  # Step 2: Perform substitutions in values.yaml
+  # Step 1: Perform substitutions in values.yaml
   - name: 'alpine'
     id: Substitute
     entrypoint: "/bin/sh"
@@ -25,14 +14,24 @@ steps:
       - '_GATEWAY_HOSTNAME=${_GATEWAY_HOSTNAME}'
     dir: "lobe-chat-plugin-repo"
 
+  # Step 2: Install dependencies using bun
+  - name: 'imbios/bun-node:1.1.13-18-debian'
+    id: BunInstall
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cd /workspace/lobe-chat-plugin-repo
+        bun install
+        bun run build   
+  
   # Step 3: Build the Docker image
-  - name: 'gcr.io/cloud-builders/docker'
+  - name: 'gcr.io/kaniko-project/executor:latest'
     id: Build
-    args: [
-      'build',
-      '--tag', '${_IMAGE}:${SHORT_SHA}',
-      '.'
-    ]
+    args:
+    - --destination=${_IMAGE}:${SHORT_SHA}
+    - --cache=true
+    - --cache-ttl=100h
     dir: "lobe-chat-plugin-repo"
 
   # Step 4: Push the Docker image to Google Container Registry
