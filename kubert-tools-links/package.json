@@ -5,7 +5,8 @@
     "description": "",
     "main": "server.js",
     "scripts": {
-        "dev": "cross-env PORT=3400 ROARR_LOG=true tsx watch src/server.ts",
+        "dev": "PORT=3400 ROARR_LOG=true tsx watch src/server.ts",
+        "dev-win": "set PORT=3400&& set ROARR_LOG=true&& tsx watch src/server.ts",
         "start": "node ./dist/server.js",
         "build": "rimraf ./dist && tsc && tsc-alias",
         "lint": "eslint ./src",
@@ -32,7 +33,6 @@
         "@typescript-eslint/parser": "^7.13.1",
         "@vitest/coverage-v8": "^1.6.0",
         "@vitest/ui": "^1.6.0",
-        "cross-env": "^7.0.3",
         "eslint": "^8.56.0",
         "eslint-config-prettier": "^9.1.0",
         "nock": "^13.5.4",
