@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "skipLibCheck": true, //Skip node_modules type checking
+    "target": "esnext", //Compile target
+    "lib": ["esnext"], //Tell TypeScript what built-in types to include
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "allowJs": true, //Allow import .js
+    "resolveJsonModule": true, //Allow import .json
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitAny": false,
+    "outDir": "./dist",    
+    "baseUrl": ".",
+    "paths": {
+      "@src/*": ["src/*"]
+    },
+    "typeRoots": ["./node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "dist"],
+  "compileOnSave": true,
+}

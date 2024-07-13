@@ -1,0 +1,81 @@
+steps:
+    # Step 1: Perform substitutions in values.yaml
+    - name: "alpine"
+      id: Substitute
+      entrypoint: "sh"
+      args: ["-c", "./helm/replace_placeholders.sh"]
+      env:
+          - "_IMAGE=${_IMAGE}"
+          - "SHORT_SHA=${SHORT_SHA}"
+          - "_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}"
+          - "_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}"
+          - "_CLUSTER_ISSUER=${_CLUSTER_ISSUER}"
+          - "_COMMAND_RUNNER_HOSTNAME=${_COMMAND_RUNNER_HOSTNAME}"
+          - "_MSSQL_COMMAND_RUNNER_HOSTNAME=${_MSSQL_COMMAND_RUNNER_HOSTNAME}"
+          - "_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}"
+          - "_PROM_LABEL_KEY=${_PROM_LABEL_KEY}"
+          - "_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}"
+          - "_KEYCLOAK_DOMAIN=${_KEYCLOAK_DOMAIN}"
+          - "_KEYCLOAK_OPS_REALM=${_KEYCLOAK_OPS_REALM}"
+          - "_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}"
+      dir: "lobe-chat-plugin-command-runner/"
+
+    # Step 2: Build the Docker image
+    - name: "gcr.io/cloud-builders/docker"
+      id: Build
+      args:
+          [
+              "build",
+              "--tag",
+              "${_IMAGE}:${SHORT_SHA}",
+              "--tag",
+              "${_IMAGE}:latest",
+              ".",
+          ]
+      dir: "lobe-chat-plugin-command-runner/"
+
+    # Step 3: Push the Docker image to Google Container Registry
+    - name: "gcr.io/cloud-builders/docker"
+      id: Push
+      args: ["push", "${_IMAGE}:${SHORT_SHA}"]
+
+    # Step 4: Install helm chart into GKE
+    - name: "${_HELM_BUILDER_IMAGE}"
+      id: Helm
+      args:
+          [
+              "upgrade",
+              "--install",
+              "plugin-command-runner",
+              "oci://${_HELM_REPO}/${_CHART}",
+              "--version",
+              "${_CHART_VERSION}",
+              "--namespace",
+              "${_NAMESPACE}",
+              "-f",
+              "values.yaml",
+              "--timeout",
+              "10m0s",
+          ]
+      env:
+          - "CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}"
+          - "CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}"
+          - "USE_INTERNAL_IP=true"
+          - "BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}"
+          - "BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}"
+      dir: "lobe-chat-plugin-command-runner/helm"
+substitutions:
+    _INGRESS_HOSTNAME: plugin-runner.kubert.tekstackapps.com
+    _COMMAND_RUNNER_HOSTNAME: command-runner-workload-app.kubert-assistant.svc.cluster.local:8080
+    _MSSQL_COMMAND_RUNNER_HOSTNAME: mssql-command-runner-workload-app.kubert-assistant.svc.cluster.local:8080
+    _LOBECHAT_HOSTNAME: ai.kubert.tekstackapps.com
+    _NAMESPACE: kubert-assistant
+    _CHART: workload-app
+    _CHART_VERSION: 1.0.10
+images:
+    - "${_IMAGE}:${SHORT_SHA}"
+    - "${_IMAGE}:latest"
+options:
+    logging: CLOUD_LOGGING_ONLY
+    pool:
+        name: projects/tcinc-dev/locations/northamerica-northeast2/workerPools/kubert-pool

@@ -23,6 +23,10 @@
       {
         "name": "SQL Server Runner",
         "path": "../sql-server-runner"
+      },
+      {
+        "name": "Links",
+        "path": "../links"
       }
     ],
     "settings": {

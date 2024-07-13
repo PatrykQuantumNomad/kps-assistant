@@ -1,0 +1,99 @@
+image:
+    repository: "${_IMAGE}"
+    tag: "${SHORT_SHA}"
+ingress:
+    enabled: true
+    className: ${_INGRESS_CLASS_NAME}
+    hostname: ${_INGRESS_HOSTNAME}
+    clusterIssuer: ${_CLUSTER_ISSUER}
+    corsAllowedOrigins:
+        - "https://${_INGRESS_HOSTNAME}"
+        - "https://${_LOBECHAT_HOSTNAME}"
+    corsAllowedHeaders:
+        - "x-lobe-chat-auth"
+        - "x-lobe-plugin-settings"
+        - "x-lobe-trace"
+        - "content-type"
+    frameAncestors:
+        - "self"
+        - "https://${_LOBECHAT_HOSTNAME}"
+    extraAnnotations: |
+        nginx.ingress.kubernetes.io/server-snippet: |
+          location /metrics {
+            return 444;
+          }
+automountServiceAccountToken: false
+rbac:
+    create: true
+podSecurityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+containerSecurityContext:
+    enabled: true
+    privileged: false
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    runAsUser: 1001
+    capabilities:
+        drop:
+            - ALL
+containerPortHttp: 3000
+resources:
+    limits:
+        cpu: "100m"
+        memory: 512Mi
+    requests:
+        cpu: "50m"
+        memory: 128Mi
+readinessProbe:
+    httpGet:
+        path: /ready
+        port: 3200
+    failureThreshold: 1
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 5
+livenessProbe:
+    httpGet:
+        path: /live
+        port: 3200
+    failureThreshold: 3
+    initialDelaySeconds: 10
+    periodSeconds: 30
+    successThreshold: 1
+    timeoutSeconds: 5
+deploymentAnnotations:
+    "secret.reloader.stakater.com/reload": ${_LOBE_CHAT_SECRET}
+extraEnvVarsSecret: ${_LOBE_CHAT_SECRET}
+extraEnvVars:
+    - name: BASE_URL_KUBECTL
+      value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/kubectl"
+    - name: BASE_URL_POPEYE
+      value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/popeye"
+    - name: BASE_URL_COST
+      value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/cost"
+    - name: BASE_URL_HELM
+      value: "http://${_COMMAND_RUNNER_HOSTNAME}/command/helm"
+    - name: BASE_URL_MSSQL
+      value: "http://${_MSSQL_COMMAND_RUNNER_HOSTNAME}/command/sql"
+    - name: LOG_LEVEL
+      value: "debug"
+    - name: PROBE_PORT
+      value: "3200"
+    - name: "KEYCLOAK_ISSUER_URL"
+      value: "https://${_KEYCLOAK_DOMAIN}/realms/${_KEYCLOAK_OPS_REALM}"
+    - name: "KEYCLOAK_PREFIX_ROLE"
+      value: "kubert-assistant-"
+metrics:
+    enabled: true
+    serviceMonitor:
+        enabled: true
+        port: http
+        path: /metrics
+        labels:
+            "${_PROM_LABEL_KEY}": "${_PROM_LABEL_VALUE}"
