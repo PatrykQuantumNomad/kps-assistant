@@ -1,10 +1,26 @@
 import { consola } from 'consola';
 import { cloneDeep, merge } from 'lodash-es';
 import { resolve } from 'node:path';
-
+import { promises as fs } from 'node:fs';
 import { formatAndCheckSchema } from './check';
-import { config, localesDir, meta, plugins, pluginsDir, publicDir } from './const';
+import { config, localesDir, meta, plugins, pluginsDir, publicDir, imageDir, indexImagesPath } from './const';
 import { checkDir, findDuplicates, readJSON, writeJSON } from './utils';
+
+// Function to copy images directory
+const copyImages = async (src: string, dest: string) => {
+  await fs.mkdir(dest, { recursive: true });
+  const entries = await fs.readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
+    const srcPath = resolve(src, entry.name);
+    const destPath = resolve(dest, entry.name);
+    if (entry.isDirectory()) {
+      await copyImages(srcPath, destPath);
+    } else {
+      await fs.copyFile(srcPath, destPath);
+    }
+  }
+};
+
 
 const build = async () => {
   checkDir(publicDir);
@@ -51,6 +67,9 @@ const build = async () => {
     writeJSON(resolve(publicDir, name), pluginsIndex, false);
     consola.success(`build ${name}`);
   }
+
+  // Copy the images directory into the public directory
+  await copyImages(imageDir, indexImagesPath);
 };
 
 await build();
