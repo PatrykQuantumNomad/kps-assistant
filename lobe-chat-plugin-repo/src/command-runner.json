@@ -3,7 +3,7 @@
   "createdAt": "2024-05-10",
   "homepage": "https://mykubert.com",
   "identifier": "kubert-command-runner",
-  "manifest": "https://plugin-runner.kubert.tekstackapps.com/manifest.json",
+  "manifest": "https://${_GATEWAY_HOSTNAME}/manifest.json",
   "meta": {
     "avatar": "🤖",
     "tags": ["Kubert", "commands"],

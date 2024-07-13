@@ -1,10 +1,11 @@
 #!/bin/sh
 
-# Script to replace placeholders in Helm values.yaml file with actual values.
+# Script to replace placeholders in Helm values.yaml file and specified JSON files with actual values.
 # Supports testing without overwriting the main files.
 
 # Path to the Helm values.yaml file
 VALUES_YAML_PATH="helm/values.yaml"
+PLUGIN_JSON_PATH="src/*.json"
 
 # Create temporary files for testing
 TESTING=false
@@ -14,6 +15,12 @@ if [ "$1" = "--test" ]; then
   cp "$VALUES_YAML_PATH" "${VALUES_YAML_PATH}.test"
   VALUES_YAML_PATH="${VALUES_YAML_PATH}.test"
   echo "Testing mode: Using temporary files ${VALUES_YAML_PATH}"
+
+  for json_file in $PLUGIN_JSON_PATH; do
+    cp "$json_file" "${json_file}.test"
+  done
+  PLUGIN_JSON_PATH="src/*.json.test"
+  echo "Testing mode: Using temporary files ${PLUGIN_JSON_PATH}"
 fi
 
 # Function to replace placeholders in a file
@@ -57,6 +64,10 @@ while [ $# -gt 0 ]; do
       _LOBECHAT_HOSTNAME=$2
       shift 2
       ;;
+    --gateway-hostname)
+      _GATEWAY_HOSTNAME=$2
+      shift 2
+      ;;      
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -72,8 +83,17 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTN
 replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
 replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
 
+# Replace placeholders in the JSON files
+for json_file in $PLUGIN_JSON_PATH; do
+  replace_placeholder "$json_file" "\${_GATEWAY_HOSTNAME}" "$_GATEWAY_HOSTNAME"
+  replace_placeholder "$json_file" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+done
+
 # Clean up temporary files after testing
 if [ "$TESTING" = true ]; then
   echo "Testing mode: Cleaning up temporary files"
-  rm "${VALUES_YAML_PATH}"  
+  rm "${VALUES_YAML_PATH}"
+  for json_file in $PLUGIN_JSON_PATH; do
+    rm "$json_file"
+  done
 fi

@@ -1,0 +1,14 @@
+{
+  "author": "PatrykAtTC",
+  "createdAt": "2024-07-13",
+  "homepage": "https://mykubert.com",
+  "identifier": "kubert-ms-sql-command-runner",
+  "manifest": "https://${_GATEWAY_HOSTNAME}/manifest-sql.json",
+  "meta": {
+    "avatar": "https://${_INGRESS_HOSTNAME}/images/ms-sql-server-logo.svg",
+    "tags": ["Kubert", "commands"],
+    "title": "Kubert MS SQL Server Command Runner",
+    "description": "This is a Kubert plugin to execute SQL commands in MS SQL Server database."
+  },
+  "schemaVersion": 1
+}
