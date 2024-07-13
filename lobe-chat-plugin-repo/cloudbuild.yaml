@@ -26,12 +26,13 @@ steps:
         bun run build   
   
   # Step 3: Build the Docker image
-  - name: 'gcr.io/kaniko-project/executor:latest'
+  - name: 'gcr.io/cloud-builders/docker'
     id: Build
-    args:
-    - --destination=${_IMAGE}:${SHORT_SHA}
-    - --cache=true
-    - --cache-ttl=100h
+    args: [
+      'build',
+      '--tag', '${_IMAGE}:${SHORT_SHA}',
+      '.'
+    ]
     dir: "lobe-chat-plugin-repo"
 
   # Step 4: Push the Docker image to Google Container Registry
