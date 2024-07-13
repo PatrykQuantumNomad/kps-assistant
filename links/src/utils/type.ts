@@ -7,16 +7,6 @@
  */
 
 /**
- * @interface RequestData
- * @description Represents the structure of a request kubectl command.
- *
- * @property {string} command - A string representing the command to be executed.
- */
-export interface RequestData {
-    command: string
-}
-
-/**
  * @interface ResponseData
  * @description Represents the structure of the response data from a kubectl command execution.
  *
@@ -39,25 +29,6 @@ export interface KubectlResults {
     error?: any
     stderr?: string
 }
-
-/**
- * @enum API
- * @description Enumerates the different API endpoints for executing various commands.
- *
- * @property {string} executeKubectl - The base URL for executing kubectl commands.
- * @property {string} executePopeye - The base URL for executing Popeye commands.
- * @property {string} executeCost - The base URL for executing cost-related commands.
- * @property {string} executeHelm - The base URL for executing Helm commands.
- */
-/* eslint-disable no-unused-vars */
-export enum API {
-    executeKubectl = "BASE_URL_KUBECTL",
-    executePopeye = "BASE_URL_POPEYE",
-    executeCost = "BASE_URL_COST",
-    executeHelm = "BASE_URL_HELM",
-    executeMSSQL = "BASE_URL_MSSQL",
-}
-/* eslint-enable no-unused-vars */
 
 export interface ErrorResponse {
     code?: number

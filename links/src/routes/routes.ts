@@ -10,9 +10,7 @@
  * @copyright 2024 Translucent Computing Inc
  */
 import express, { Request, Response, NextFunction } from "express"
-import { body } from "express-validator"
 import linksHandler from "../api/links.js"
-import { validate } from "../utils/validate.js"
 import { Registry } from "prom-client"
 
 /**
@@ -31,7 +29,7 @@ export const setupRoutes = (app: express.Application, registry: Registry) => {
     app.all("/api/links", (req: Request, res: Response, next: NextFunction) => {
         if (req.method !== "POST") {
             res.status(405).send({
-                body: "[gateway] only allow POST method",
+                body: "[Links] only allow POST method",
                 errorType: "PluginGatewayError",
             })
         } else {
