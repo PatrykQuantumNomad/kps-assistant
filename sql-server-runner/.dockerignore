@@ -1,0 +1,16 @@
+.git/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+Dockerfile*
+dev-requirements.txt
+tests/
+.gitignore
+.vscode/
+helm/
+scripts/
+cloudbuild.yaml
+Makefile
+.python-version
+.pytest_cache
