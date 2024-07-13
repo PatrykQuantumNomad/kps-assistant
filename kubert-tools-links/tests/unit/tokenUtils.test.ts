@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import jwt, { TokenExpiredError } from "jsonwebtoken"
+import jwt from "jsonwebtoken"
 import { validateAndDecodeToken } from "../../src/utils/tokenUtils"
 import { ApiError } from "../../src/utils/errors"
 
@@ -47,7 +47,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow(ApiError)
         await expect(
@@ -55,7 +55,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow("Invalid JWT token")
     })
@@ -68,7 +68,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow(ApiError)
         await expect(
@@ -76,7 +76,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow("Missing accessToken in JWT token")
     })
@@ -89,7 +89,20 @@ describe("validateAndDecodeToken", () => {
         // Mock jwt.verify to call the callback with an error
         vi.mocked(jwt.verify).mockImplementation(
             (token, getKey, options, callback) => {
-                callback(new Error("Invalid accessToken"), null)
+                if (typeof callback === "function") {
+                    callback(
+                        {
+                            name: "TokenExpiredError",
+                            message: "Invalid accessToken",
+                            expiredAt: new Date(),
+                            inner: new Error("Inner error detail"),
+                        },
+                        undefined
+                    )
+                } else {
+                    // Optionally handle the case where callback is not a function
+                    console.error("Callback is not a function")
+                }
             }
         )
 
@@ -98,7 +111,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow("Invalid Access Token")
     })
@@ -115,7 +128,12 @@ describe("validateAndDecodeToken", () => {
         // Mock jwt.verify to call the callback with the invalid client access token
         vi.mocked(jwt.verify).mockImplementation(
             (token, getKey, options, callback) => {
-                callback(null, invalidClientAccessToken)
+                if (typeof callback === "function") {
+                    callback(null, invalidClientAccessToken)
+                } else {
+                    // Handle the case where callback is not a function, e.g., log an error or throw an exception
+                    console.error("Callback is not a function")
+                }
             }
         )
 
@@ -124,7 +142,7 @@ describe("validateAndDecodeToken", () => {
                 mockToken,
                 KEYCLOAK_ISSUER_URL,
                 "lobechat",
-                KEYCLOAK_PREFIX_ROLE
+                ""
             )
         ).rejects.toThrow("Invalid client in accessToken")
     })
@@ -136,7 +154,11 @@ describe("validateAndDecodeToken", () => {
 
         vi.mocked(jwt.verify).mockImplementation(
             (token, getKey, options, callback) => {
-                callback(null, validDecodedAccessToken)
+                if (typeof callback === "function") {
+                    callback(null, validDecodedAccessToken)
+                } else {
+                    console.error("Callback is not a function")
+                }
             }
         )
 
@@ -144,7 +166,7 @@ describe("validateAndDecodeToken", () => {
             mockToken,
             KEYCLOAK_ISSUER_URL,
             "lobechat",
-            KEYCLOAK_PREFIX_ROLE
+            ""
         )
         expect(result).toEqual(validDecodedAccessToken)
     })
