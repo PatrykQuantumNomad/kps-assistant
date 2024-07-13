@@ -25,8 +25,8 @@
         "path": "../sql-server-runner"
       },
       {
-        "name": "Links",
-        "path": "../links"
+        "name": "Kubert Tools Links",
+        "path": "../kubert-tools-links"
       }
     ],
     "settings": {
