@@ -366,6 +366,10 @@ class SQLService:
                 csv_writer.writerow(column_names)  # Write header
                 csv_writer.writerows(rows)  # Write data rows
 
+            AppLogger.info(
+                f"Uploading SQL results from {file_path} to bucket {export_bucket_name}:{bucket_path}"
+            )
+
             return GoogleCloudStorageService.upload_blob(
                 export_bucket_name, file_path, bucket_path, sa_key_path
             )

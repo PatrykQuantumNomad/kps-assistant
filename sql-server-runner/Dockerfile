@@ -56,6 +56,7 @@ ENV PYTHONUSERBASE=${HOME}/.local
 ENV HOST=0.0.0.0
 ENV LOG_LEVEL=debug
 ENV LOG_PATH=logging.json
+ENV MPLCONFIGDIR=/tmp/matplotlib
 
 ARG PORT=3000
 ENV PORT $PORT
@@ -67,7 +68,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["pyth
 RUN groupadd -r ${group} -g ${gid} && \
     useradd -u ${uid} -l -r -g ${group} -s /bin/bash -c "Docker image user" ${user}
 
-RUN mkdir -p ${APP} && \
+RUN mkdir -p ${APP} ${MPLCONFIGDIR} && \
     rm -rf /tmp/* && chmod -R 1777 /tmp
 
 WORKDIR ${APP}
