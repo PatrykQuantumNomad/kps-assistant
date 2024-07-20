@@ -75,6 +75,10 @@ while [ $# -gt 0 ]; do
       _IMPORT_DATABASE_NAME=$2
       shift 2
       ;;
+    --export-bucket)
+       _EXPORT_BUCKET=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -93,6 +97,7 @@ done
 : "${_IMPORT_DATABASE_INSTANCE_PROJECT:?Missing --import-database-instance-project argument}"
 : "${_IMPORT_DATABASE_INSTANCE_REGION:?Missing --import-database-instance-region argument}"
 : "${_IMPORT_DATABASE_NAME:?Missing --import-database-name argument}"
+: "${_EXPORT_BUCKET:?Missing --export-bucket argument}"
 
 # Replace placeholders in the values.yaml file
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
@@ -105,6 +110,7 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_IMPORT_DATABASE_INSTANCE_NAME}" "$_
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMPORT_DATABASE_INSTANCE_PROJECT}" "$_IMPORT_DATABASE_INSTANCE_PROJECT"
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMPORT_DATABASE_INSTANCE_REGION}" "$_IMPORT_DATABASE_INSTANCE_REGION"
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMPORT_DATABASE_NAME}" "$_IMPORT_DATABASE_NAME"
+replace_placeholder "$VALUES_YAML_PATH" "\${_EXPORT_BUCKET}" "$_EXPORT_BUCKET"
 
 # Clean up temporary files after testing
 if [ "$TESTING" = true ]; then

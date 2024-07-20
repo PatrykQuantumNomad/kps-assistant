@@ -23,7 +23,9 @@ def route_service():
     """Fixture to initialize RouteService with mock settings."""
 
     class MockSettings:
-        keycloak_client = "mock_client"
+        keycloak_client_id = "mock_client"
+        export_bucket_name = "test-bucket"
+        sa_key_path = "/path/to/sa_key.json"
 
     mock_settings = MockSettings()
     return RouteService(settings=mock_settings)

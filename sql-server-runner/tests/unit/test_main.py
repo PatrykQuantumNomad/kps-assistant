@@ -12,7 +12,13 @@ from src.runner import create_app
 @pytest.fixture(scope="module")
 def mock_env_vars():
     """Mock environment variables for testing."""
-    env_vars = {"db_user": "test", "db_pass": "test", "db_name": "test"}
+    env_vars = {
+        "db_user": "test",
+        "db_pass": "test",
+        "db_name": "test",
+        "export_bucket_name": "export-bucket",
+        "sa_key_path": "sa-path",
+    }
     with patch.dict(os.environ, env_vars):
         yield
 

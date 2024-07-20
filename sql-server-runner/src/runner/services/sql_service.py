@@ -28,6 +28,7 @@ from ..models.request import Command
 from ..util.logger import AppLogger
 from ..util.token_utils import DecodedAccessToken
 from .constant import SQL_COMMANDS
+from .upload_to_gcs import GoogleCloudStorageService
 
 
 class SQLService:
@@ -130,20 +131,44 @@ class SQLService:
         return False
 
     @classmethod
-    async def process_sql_command(cls, db: Session, command_payload: Command) -> str:
+    async def convert_to_markdown_link(cls, url: str, text: str) -> str:
+        """
+        Converts a URL into a Markdown link that opens in a new tab.
+
+        Args:
+            url (str): The URL to be converted.
+            text (str): The text to be displayed for the link.
+
+        Returns:
+            str: The HTML formatted link.
+        """
+        return f'<a href="{url}" target="_blank">{text}</a>'
+
+    @classmethod
+    async def process_sql_command(
+        cls, db: Session, command_payload: Command, export_bucket_name: str, sa_key_path: str
+    ) -> str:
         """
 
         Args:
             db (Session): The SQLAlchemy session to use for validation.
             command_payload (Command): Command to execute with properties.
+            export_bucket_name (str): Name of the Google bucket where the export is stored.
+            sa_key_path (str): Service account key file path
 
         Returns:
             str: Results from the command execution
         """
         if command_payload.is_export:
-            return await cls.export_csv(db, command_payload.command)
+            bucket_link = await cls.export_csv(
+                db, command_payload.command, export_bucket_name, sa_key_path
+            )
+            return await cls.convert_to_markdown_link(bucket_link, "Export File")
         elif command_payload.is_image:
-            return await cls.export_image(db, command_payload.command)
+            bucket_link = await cls.export_image(
+                db, command_payload.command, export_bucket_name, sa_key_path
+            )
+            return await cls.convert_to_markdown_link(bucket_link, "Export Image")
         else:
             return await cls.process_and_execute_sql(db, command_payload.command)
 
@@ -303,9 +328,7 @@ class SQLService:
 
     @classmethod
     async def export_csv(
-        cls,
-        db: Session,
-        sql_message: str,
+        cls, db: Session, sql_message: str, export_bucket_name: str, sa_key_path: str
     ) -> str:
         """
         Execute the SQL command, fetch the results, and write them to a file.
@@ -313,6 +336,8 @@ class SQLService:
         Args:
             db (Session): The SQLAlchemy session to use for validation.
             sql_message (str): The raw SQL command to be executed.
+            export_bucket_name (str): Name of the Google bucket where the export is stored.
+            sa_key_path (str): Service account key file path
 
         Returns:
             str: The path to the created file with results.
@@ -323,7 +348,9 @@ class SQLService:
         """
 
         # Define a unique file name
-        file_path = f"/tmp/sql_results_{uuid.uuid4()}.csv"
+        file_name = f"sql_results_{uuid.uuid4()}.csv"
+        file_path = f"/tmp/{file_name}"
+        bucket_path = f"export_files/{file_name}"
 
         try:
             # Execute the SQL and fetch results
@@ -339,7 +366,9 @@ class SQLService:
                 csv_writer.writerow(column_names)  # Write header
                 csv_writer.writerows(rows)  # Write data rows
 
-            return file_path
+            return GoogleCloudStorageService.upload_blob(
+                export_bucket_name, file_path, bucket_path, sa_key_path
+            )
         except IntegrityError as iexc:
             AppLogger.exception(f"Integrity error while executing SQL: {iexc}")
             raise SQLServiceError(
@@ -358,9 +387,7 @@ class SQLService:
 
     @classmethod
     async def export_image(
-        cls,
-        db: Session,
-        sql_message: str,
+        cls, db: Session, sql_message: str, export_bucket_name: str, sa_key_path: str
     ) -> str:
         """
         Execute the SQL command, fetch the results, and write them to a PNG file.
@@ -368,6 +395,8 @@ class SQLService:
         Args:
             db (Session): The SQLAlchemy session instance for database operations.
             sql_message (str): The raw SQL command to be executed.
+            export_bucket_name (str): Name of the Google bucket where the export is stored.
+            sa_key_path (str): Service account key file path
 
         Returns:
             str: The path to the created PNG file with results.
@@ -378,7 +407,9 @@ class SQLService:
         """
 
         # Define a unique file name
-        file_path = f"/tmp/sql_results_{uuid.uuid4()}.png"
+        file_name = f"sql_results_{uuid.uuid4()}.png"
+        file_path = f"/tmp/{file_name}"
+        bucket_path = f"export_images/{file_name}"
 
         try:
             # Execute the SQL and fetch results
@@ -403,7 +434,9 @@ class SQLService:
             plt.grid(True)
             plt.savefig(file_path, dpi=300)
 
-            return file_path
+            return GoogleCloudStorageService.upload_blob(
+                export_bucket_name, file_path, bucket_path, sa_key_path
+            )
         except IntegrityError as iexc:
             AppLogger.exception(f"Integrity error while executing SQL: {iexc}")
             raise SQLServiceError(

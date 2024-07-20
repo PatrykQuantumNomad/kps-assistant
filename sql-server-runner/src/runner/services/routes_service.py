@@ -112,7 +112,9 @@ class RouteService:
                 raise HTTPException(status_code=400, detail="Command not allowed.")
 
             # Execute the command
-            response_text = await SQLService.process_sql_command(db, command_payload)
+            response_text = await SQLService.process_sql_command(
+                db, command_payload, self.settings.export_bucket_name, self.settings.sa_key_path
+            )
 
             return JSONResponse(content={"result": response_text})
 

@@ -15,6 +15,7 @@ steps:
       - '_IMPORT_DATABASE_NAME=${_IMPORT_DATABASE_NAME}'
       - '_DATABASE_SECRET=${_DATABASE_SECRET}'
       - '_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}'
+      - '_EXPORT_BUCKET=${_EXPORT_BUCKET}'
     dir: "sql-server-runner/"
 
   # Step 2: Build the Docker image

@@ -120,3 +120,14 @@ async def test_process_and_execute_sql(mocker: MockerFixture):
     ]
     result = await SQLService.process_and_execute_sql(mock_db, mock_sql)
     assert "John Doe" in result and "Jane Smith" in result
+
+
+@pytest.mark.asyncio
+async def test_convert_to_markdown_link():
+    """Test the convert_to_markdown_link function."""
+    url = "https://example.com/file"
+    text = "My File"
+    expected_result = '<a href="https://example.com/file" target="_blank">My File</a>'
+
+    result = await SQLService.convert_to_markdown_link(url, text)
+    assert result == expected_result

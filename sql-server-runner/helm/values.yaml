@@ -49,6 +49,10 @@ extraEnvVars:
     value: "1433"
   - name: "DB_NAME"
     value: "${_IMPORT_DATABASE_NAME}"
+  - name: "EXPORT_BUCKET_NAME"
+    value: "${_EXPORT_BUCKET}"
+  - name: "SA_KEY_PATH"
+    values: "/secrets/credentials.json"
 resources:
   limits:
     cpu: "300m"
@@ -66,6 +70,10 @@ metrics:
     path: /metrics
     labels:
       "${_PROM_LABEL_KEY}": "${_PROM_LABEL_VALUE}"
+extraVolumeMounts:
+  - name: sql-client-sa
+    mountPath: /secrets/
+    readOnly: true       
 extraVolumes:
   - name: sql-client-sa
     secret:

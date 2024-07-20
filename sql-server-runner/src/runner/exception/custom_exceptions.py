@@ -116,3 +116,6 @@ class CommandNotAllowedError(Error):
 
 class SQLServiceError(BusinessLogicError):
     """Custom exception for SQL Service errors."""
+
+class GoogleUplaodError(BusinessLogicError):
+    """Custom exception for the Google Bucket upload service layer."""

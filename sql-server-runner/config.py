@@ -37,4 +37,7 @@ class Settings(BaseSettings):
     pool_timeout: int = 30
     pool_recycle: int = 1800
 
+    export_bucket_name: str
+    sa_key_path: str
+
     model_config = SettingsConfigDict(env_file=".env")

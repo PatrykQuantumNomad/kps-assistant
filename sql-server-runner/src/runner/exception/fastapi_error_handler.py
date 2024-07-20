@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.types import HTTPExceptionHandler
 
 from ..util.logger import AppLogger
-from .custom_exceptions import CommandNotAllowedError, Error, ForbiddenError
+from .custom_exceptions import CommandNotAllowedError, Error, ForbiddenError, GoogleUplaodError
 
 
 class CustomJSONResponse(JSONResponse):
@@ -114,3 +114,4 @@ class ErrorHandler:
         self.add_exception_handler(HTTPException, self._error_handler)
         self.add_exception_handler(ForbiddenError, self._error_handler)
         self.add_exception_handler(CommandNotAllowedError, self._error_handler)
+        self.add_exception_handler(GoogleUplaodError, self._error_handler)
