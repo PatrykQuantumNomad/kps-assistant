@@ -65,6 +65,10 @@ class GoogleCloudStorageService:
         Returns:
             str: Public URL of the uploaded file.
         """
+        AppLogger.info(
+            f"Uploading {source_file_name} to bucket {bucket_name} at {destination_blob_name}"
+        )
+
         try:
             bucket: Bucket = storage_client.bucket(bucket_name)  # type: ignore
             blob: Blob = bucket.blob(destination_blob_name)  # type: ignore
@@ -103,8 +107,15 @@ class GoogleCloudStorageService:
             str: Public URL of the uploaded file.
 
         Raises:
-            ServiceLayerError: If there's an error during the upload process.
+            GoogleUplaodError: If there's an error during the upload process.
         """
+
+        AppLogger.info(
+            f"Starting upload_blob with bucket_name={bucket_name}, "
+            f"source_file_name={source_file_name}, destination_blob_name={destination_blob_name}, "
+            f"credentials_path={credentials_path}"
+        )
+
         try:
             credentials = cls.load_credentials(credentials_path)
             storage_client = cls.get_storage_client(credentials)
