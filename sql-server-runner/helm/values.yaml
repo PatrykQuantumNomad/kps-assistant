@@ -52,7 +52,7 @@ extraEnvVars:
   - name: "EXPORT_BUCKET_NAME"
     value: "${_EXPORT_BUCKET}"
   - name: "SA_KEY_PATH"
-    values: "/secrets/credentials.json"
+    value: "/secrets/credentials.json"
 resources:
   limits:
     cpu: "300m"
