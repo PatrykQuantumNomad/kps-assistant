@@ -82,6 +82,7 @@ substitutions:
 images:
     - "${_IMAGE}:${SHORT_SHA}"
     - "${_IMAGE}:latest"
+    - "${_IMAGE_PUBLIC}:${SHORT_SHA}"
 options:
     logging: CLOUD_LOGGING_ONLY
     pool:
