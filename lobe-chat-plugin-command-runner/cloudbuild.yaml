@@ -70,6 +70,7 @@ steps:
           - "USE_INTERNAL_IP=true"
           - "BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}"
           - "BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}"
+          - "SSH_KEY_SECRET_NAME=${_SSH_KEY_SECRET_NAME}"
       dir: "lobe-chat-plugin-command-runner/helm"
 substitutions:
     _INGRESS_HOSTNAME: plugin-runner.kubert.tekstackapps.com
