@@ -70,6 +70,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
       - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
       - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
+      - 'SSH_KEY_SECRET_NAME=${_SSH_KEY_SECRET_ID}'
       - 'DEBUG=false'
     dir: "kube-command-runner/helm"    
 substitutions:
