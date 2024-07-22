@@ -30,14 +30,21 @@ steps:
               "${_IMAGE}:${SHORT_SHA}",
               "--tag",
               "${_IMAGE}:latest",
+              "--tag",
+              "${_IMAGE_PUBLIC}:${SHORT_SHA}",
               ".",
           ]
       dir: "lobe-chat-plugin-command-runner/"
 
-    # Step 3: Push the Docker image to Google Container Registry
+    # Step 3.1: Push the Docker image to Google Container Registry
     - name: "gcr.io/cloud-builders/docker"
       id: Push
       args: ["push", "${_IMAGE}:${SHORT_SHA}"]
+
+    # Step 3.2: Push the public Docker image to Google Container Registry
+    - name: "gcr.io/cloud-builders/docker"
+      id: PushPublic
+      args: ["push", "${_IMAGE_PUBLIC}:${SHORT_SHA}"]
 
     # Step 4: Install helm chart into GKE
     - name: "${_HELM_BUILDER_IMAGE}"
