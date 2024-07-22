@@ -11,7 +11,7 @@ steps:
       - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
     dir: "kube-command-runner/helm"
 
-  # Step 2: Build the Docker image
+  # Step 2.1: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
     id: Build
     args: [
@@ -20,16 +20,38 @@ steps:
       '--build-arg', 'POPEYE_VERSION=v0.21.3',
       '--build-arg', 'ARCH=amd64',
       '--tag', '${_IMAGE}:${SHORT_SHA}',
+      '-f', 'Dockerfile',
       '.'
     ]
     dir: "kube-command-runner/"
 
-  # Step 3: Push the Docker image to Google Container Registry
+  # Step 2.2: Build the public Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Build
+    args: [
+      'build',
+      '--build-arg', 'KUBECTL_VERSION=v1.27.1',
+      '--build-arg', 'ARCH=amd64',
+      '--tag', '${_IMAGE_PUBLIC}:${SHORT_SHA}',
+      '-f', 'Dockerfile.public',
+      '.'
+    ]
+    dir: "kube-command-runner/"
+
+  # Step 3.1: Push the Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: Push
     args: [
       'push',
       '${_IMAGE}:${SHORT_SHA}'
+    ]
+
+  # Step 3.2: Push the public Docker image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: Push
+    args: [
+      'push',
+      '${_IMAGE_PUBLIC}:${SHORT_SHA}'
     ]
     
   # Step 4: Install helm chart into GKE
