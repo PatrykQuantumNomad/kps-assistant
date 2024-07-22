@@ -19,6 +19,8 @@ export const agentLocales = readdirSync(localesDir, { withFileTypes: true });
 export const templatePath = resolve(root, 'agent-template.json');
 export const templateFullPath = resolve(root, 'agent-template-full.json');
 
+export const publicAgentList = readJSONSync(resolve(root, 'public-agent-list.json'))
+
 export const indexPath = resolve(publicDir, 'index.json');
 export const indexCnPath = resolve(publicDir, 'index.zh-CN.json');
 export const indexImagesPath = resolve(publicDir, 'images');
