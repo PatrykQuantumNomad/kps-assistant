@@ -15,6 +15,8 @@ export const pluginLocales = readdirSync(localesDir, { withFileTypes: true });
 
 export const templatePath = resolve(root, 'plugin-template.json');
 
+export const publicPluginList = readJSON(resolve(root, 'public-plugin-list.json'))
+
 export const indexPath = resolve(publicDir, 'index.json');
 export const indexCnPath = resolve(publicDir, 'index.zh-CN.json');
 export const indexImagesPath = resolve(publicDir, 'images');

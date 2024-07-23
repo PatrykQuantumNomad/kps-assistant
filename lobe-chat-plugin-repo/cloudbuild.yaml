@@ -14,16 +14,16 @@ steps:
       - '_GATEWAY_HOSTNAME=${_GATEWAY_HOSTNAME}'
     dir: "lobe-chat-plugin-repo"
 
-  # Step 2: Install dependencies using bun
+  # Step 2: Install dependencies using bun and execute private build
   - name: 'imbios/bun-node:1.1.13-18-debian'
-    id: BunInstall
+    id: BunInstallAndBuild
     entrypoint: "/bin/sh"
     args: 
       - -c
       - |
         cd /workspace/lobe-chat-plugin-repo
         bun install
-        bun run build   
+        BUILD_TYPE=private bun run build   
   
   # Step 3: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
@@ -43,7 +43,36 @@ steps:
       '${_IMAGE}:${SHORT_SHA}'
     ]
 
-  # Step 5: Install helm chart into GKE
+  # Step 5: Bun public build
+  - name: 'imbios/bun-node:1.1.13-18-debian'
+    id: BunPublicBuild
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cd /workspace/lobe-chat-agent-repo 
+        rm -rf public/      
+        BUILD_TYPE=public bun run build
+
+  # Step 6: Build public Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: BuildPublic
+    args: [
+      'build',
+      '--tag', '${_IMAGE_PUBLIC}:${SHORT_SHA}',
+      '.'
+    ]
+    dir: "lobe-chat-agent-repo"
+
+  # Step 7: Push public Docker image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: PushPublic
+    args: [
+      'push',
+      '${_IMAGE_PUBLIC}:${SHORT_SHA}'
+    ]
+
+  # Step 8: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'lobechat-plugin-repo',
@@ -58,6 +87,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
       - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
       - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
+      - "SSH_KEY_SECRET_NAME=${_SSH_KEY_SECRET_NAME}"
     dir: "lobe-chat-plugin-repo/helm"
 substitutions:
   _INGRESS_HOSTNAME: lobechat-plugins.kubert.tekstackapps.com
@@ -65,7 +95,10 @@ substitutions:
   _GATEWAY_HOSTNAME: plugin-runner.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.8
+  _CHART_VERSION: 1.0.10
+images:
+    - "${_IMAGE}:${SHORT_SHA}"    
+    - "${_IMAGE_PUBLIC}:${SHORT_SHA}"
 options:
   logging: CLOUD_LOGGING_ONLY
   pool:

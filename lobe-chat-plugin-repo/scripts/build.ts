@@ -3,7 +3,7 @@ import { cloneDeep, merge } from 'lodash-es';
 import { resolve } from 'node:path';
 import { promises as fs } from 'node:fs';
 import { formatAndCheckSchema } from './check';
-import { config, localesDir, meta, plugins, pluginsDir, publicDir, imageDir, indexImagesPath } from './const';
+import { config, localesDir, meta, plugins, pluginsDir, publicDir, imageDir, indexImagesPath, publicPluginList } from './const';
 import { checkDir, findDuplicates, readJSON, writeJSON } from './utils';
 
 // Function to copy images directory
@@ -21,6 +21,16 @@ const copyImages = async (src: string, dest: string) => {
   }
 };
 
+// Determine if the build is public or private
+const isPublicBuild = (): boolean => {
+  const buildType = process.env.BUILD_TYPE || 'private';
+  return buildType.toLowerCase() === 'public';
+};
+
+// Check if a plugin is part of the public list
+const isPublicPlugin = (pluginName: string): boolean => {
+  return publicPluginList.includes(pluginName);
+};
 
 const build = async () => {
   checkDir(publicDir);
@@ -31,9 +41,13 @@ const build = async () => {
   };
 
   const list = {};
+  const publicBuild = isPublicBuild();
 
   for (const file of plugins) {
     if (file.isFile()) {
+     
+      if (publicBuild && !isPublicPlugin(file.name)) continue;
+
       const data = readJSON(resolve(pluginsDir, file.name));
       const plugin = formatAndCheckSchema(data);
       if (!list[config.entryLocale]) list[config.entryLocale] = [];
