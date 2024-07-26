@@ -30,4 +30,6 @@ class Settings(BaseSettings):
     app_name: str = "command-runner"
     app_version: str = "1.0.0"
 
+    build_type: str = "private"
+
     model_config = SettingsConfigDict(env_file=".env")

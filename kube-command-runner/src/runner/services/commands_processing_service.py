@@ -8,7 +8,7 @@ Copyright: 2024 Translucent Computing Inc.
 
 import re
 import shlex
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Union
 
 import yaml
 from tabulate import tabulate
@@ -55,12 +55,13 @@ class CommandProcessingService:
 
     @classmethod
     async def is_valid_command(
-        cls, command_list: List[str], access_token: DecodedAccessToken
+        cls, command_list: List[str], access_token: Union[DecodedAccessToken, None]
     ) -> bool:
         """Check if a command is valid according to the registered commands.
 
         Args:
             command_list (List[str]): The command list to check.
+            assecss_token (Union[DecodedAccessToken, None]): JWT to check for roles
 
         Returns:
             bool: True if the command is valid, False otherwise.
@@ -77,8 +78,10 @@ class CommandProcessingService:
                     raise CommandNotAllowedError()
 
                 # Check if the user has roles for the command
-                if command_info["roles"] and not any(
-                    role in access_token.roles for role in command_info["roles"]
+                if (
+                    access_token
+                    and command_info["roles"]
+                    and not any(role in access_token.roles for role in command_info["roles"])
                 ):
                     raise ForbiddenError()
 

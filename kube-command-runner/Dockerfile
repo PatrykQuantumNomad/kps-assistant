@@ -100,6 +100,12 @@ ENV LOG_PATH=logging.json
 ARG PORT=3000
 ENV PORT $PORT
 
+# Set build argument
+ARG BUILD_TYPE=private
+
+# Set environment variable based on build argument
+ENV BUILD_TYPE=${BUILD_TYPE}
+
 # Set Healthcheck
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD ["python3", "health_check.py"]
 

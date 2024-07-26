@@ -22,6 +22,7 @@ def route_service():
 
     class MockSettings:
         keycloak_client = "mock_client"
+        build_type = "private"
 
     mock_settings = MockSettings()
     return RouteService(settings=mock_settings)

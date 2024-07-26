@@ -10,7 +10,7 @@ Company: Translucent Computing Inc.
 Copyright: 2024 Translucent Computing Inc.
 """
 
-from typing import Any, Callable, Coroutine, List
+from typing import Any, Callable, Coroutine, List, Union
 
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -39,7 +39,9 @@ class RouteService:
         """
         self.settings = settings
 
-    async def process_security(self, request: Request, command: str) -> DecodedAccessToken:
+    async def process_security(
+        self, request: Request, command: str
+    ) -> Union[DecodedAccessToken, None]:
         """
         Processes security headers and validates the token.
 
@@ -48,11 +50,17 @@ class RouteService:
             command (str): The command to be processed.
 
         Returns:
-            DecodedAccessToken: The decoded access token.
+            DecodedAccessToken (Union[DecodedAccessToken, None]): The decoded access token.
+                None: For public build, since no token is used.
 
         Raises:
             HTTPException: If the security header is missing or invalid.
         """
+
+        if self.settings.build_type == "public":
+            # Skip security processing for public build
+            return None
+
         headers = request.headers
 
         # Retrieve request id for logging
