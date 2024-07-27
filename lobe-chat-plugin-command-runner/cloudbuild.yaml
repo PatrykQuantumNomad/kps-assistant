@@ -20,16 +20,30 @@ steps:
           - "_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}"
       dir: "lobe-chat-plugin-command-runner/"
 
-    # Step 2: Build the Docker image
+    # Step 2.1: Build the Docker image
     - name: "gcr.io/cloud-builders/docker"
       id: Build
       args:
           [
               "build",
+              "--build-args",
+              "SSO_ENABLED=true",
               "--tag",
               "${_IMAGE}:${SHORT_SHA}",
               "--tag",
               "${_IMAGE}:latest",
+              ".",
+          ]
+      dir: "lobe-chat-plugin-command-runner/"
+
+      # Step 2.2: Build the public Docker image
+    - name: "gcr.io/cloud-builders/docker"
+      id: Build
+      args:
+          [
+              "build",
+              "--build-args",
+              "SSO_ENABLED=false",
               "--tag",
               "${_IMAGE_PUBLIC}:${SHORT_SHA}",
               ".",

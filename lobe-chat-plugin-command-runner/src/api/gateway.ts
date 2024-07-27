@@ -17,6 +17,7 @@ import {
     KEYCLOAK_CLIENT_ID,
     KEYCLOAK_PREFIX_ROLE,
     getApiUrl,
+    SSO_ENABLED,
 } from "../config.js"
 
 /**
@@ -35,45 +36,47 @@ export default async (req: Request, res: Response) => {
         // Log the incoming request
         logger.debug(`[RequestId: ${requestId}], [TraceId: ${traceId}]`)
 
-        // Retrieve the security header
-        const authHeader = req.headers["x-lobe-chat-auth"] ?? ""
-        if (!authHeader) {
-            logger.error(
-                `[RequestId: ${requestId}], [TraceId: ${traceId}], Missing security header: x-lobe-chat-auth`
-            )
-            throw new ApiError(401, "Missing security header")
-        }
+        if (SSO_ENABLED) {
+            // Retrieve the security header
+            const authHeader = req.headers["x-lobe-chat-auth"] ?? ""
+            if (!authHeader) {
+                logger.error(
+                    `[RequestId: ${requestId}], [TraceId: ${traceId}], Missing security header: x-lobe-chat-auth`
+                )
+                throw new ApiError(401, "Missing security header")
+            }
 
-        if (!KEYCLOAK_CLIENT_ID) {
-            logger.error(
-                `[RequestId: ${requestId}], [TraceId: ${traceId}], Client Id Not provided.`
-            )
-            throw new ApiError(401, "Client Id not provided.")
-        }
+            if (!KEYCLOAK_CLIENT_ID) {
+                logger.error(
+                    `[RequestId: ${requestId}], [TraceId: ${traceId}], Client Id Not provided.`
+                )
+                throw new ApiError(401, "Client Id not provided.")
+            }
 
-        if (!KEYCLOAK_ISSUER_URL) {
-            logger.error(
-                `[RequestId: ${requestId}], [TraceId: ${traceId}], Token issuer Not provided.`
-            )
-            throw new ApiError(401, "Token issuer Not provided.")
-        }
+            if (!KEYCLOAK_ISSUER_URL) {
+                logger.error(
+                    `[RequestId: ${requestId}], [TraceId: ${traceId}], Token issuer Not provided.`
+                )
+                throw new ApiError(401, "Token issuer Not provided.")
+            }
 
-        if (!KEYCLOAK_PREFIX_ROLE) {
-            logger.error(
-                `[RequestId: ${requestId}], [TraceId: ${traceId}], Role prefix Not provided.`
-            )
-            throw new ApiError(401, "Role prefix Not provided.")
-        }
+            if (!KEYCLOAK_PREFIX_ROLE) {
+                logger.error(
+                    `[RequestId: ${requestId}], [TraceId: ${traceId}], Role prefix Not provided.`
+                )
+                throw new ApiError(401, "Role prefix Not provided.")
+            }
 
-        // Validate and decode the token
-        await validateAndDecodeToken(
-            authHeader,
-            KEYCLOAK_ISSUER_URL,
-            KEYCLOAK_CLIENT_ID,
-            KEYCLOAK_PREFIX_ROLE,
-            requestId,
-            traceId
-        )
+            // Validate and decode the token
+            await validateAndDecodeToken(
+                authHeader,
+                KEYCLOAK_ISSUER_URL,
+                KEYCLOAK_CLIENT_ID,
+                KEYCLOAK_PREFIX_ROLE,
+                requestId,
+                traceId
+            )
+        }
 
         // Parse the request payload
         const { apiName, arguments: args } = req.body
@@ -114,7 +117,7 @@ export default async (req: Request, res: Response) => {
 
         // Pass the secure headers along with the command
         const secureHeaders = {
-            "x-lobe-chat-auth": authHeader,
+            "x-lobe-chat-auth": req.headers["x-lobe-chat-auth"] ?? "",
             "x-lobe-trace": traceId,
         }
 

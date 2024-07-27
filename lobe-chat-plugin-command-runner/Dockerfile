@@ -53,6 +53,9 @@ ARG PROBE_PORT=3200
 ENV PROBE_PORT=${PROBE_PORT}
 ENV ROARR_LOG=true
 
+ARG SSO_ENABLED=true
+ENV SSO_ENABLED=${SSO_ENABLED}
+
 # Create system user and group
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 expressjs

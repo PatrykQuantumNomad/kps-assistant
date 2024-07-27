@@ -20,6 +20,7 @@ vi.mock("../../src/config", () => ({
     BASE_URL_POPEYE: "http://mock-popeye-service",
     BASE_URL_COST: "http://mock-cost-service",
     BASE_URL_HELM: "http://mock-helm-service",
+    SSO_ENABLED: true,
     getApiUrl: (apiName) => {
         switch (apiName) {
             case "executeKubectl":

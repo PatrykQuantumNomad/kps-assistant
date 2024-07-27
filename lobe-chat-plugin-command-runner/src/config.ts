@@ -63,6 +63,14 @@ export const BASE_URL_HELM = process.env.BASE_URL_HELM
 export const BASE_URL_MSSQL = process.env.BASE_URL_MSSQL
 
 /**
+ * Determines whether SSO is enabled.
+ * Default is false if not specified in the environment variables.
+ */
+export const SSO_ENABLED = process.env.SSO_ENABLED
+    ? process.env.SSO_ENABLED === "true"
+    : false
+
+/**
  * Helper to choose API URL base on name
  *
  * @param apiName Name of the API
