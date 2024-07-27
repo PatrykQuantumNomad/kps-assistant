@@ -38,7 +38,7 @@ steps:
 
       # Step 2.2: Build the public Docker image
     - name: "gcr.io/cloud-builders/docker"
-      id: Build
+      id: BuildPublic
       args:
           [
               "build",
