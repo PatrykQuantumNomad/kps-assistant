@@ -26,7 +26,7 @@ steps:
       args:
           [
               "build",
-              "--build-args",
+              "--build-arg",
               "SSO_ENABLED=true",
               "--tag",
               "${_IMAGE}:${SHORT_SHA}",
@@ -42,7 +42,7 @@ steps:
       args:
           [
               "build",
-              "--build-args",
+              "--build-arg",
               "SSO_ENABLED=false",
               "--tag",
               "${_IMAGE_PUBLIC}:${SHORT_SHA}",
