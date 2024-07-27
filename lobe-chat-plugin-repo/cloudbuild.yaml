@@ -50,7 +50,7 @@ steps:
     args: 
       - -c
       - |
-        cd /workspace/lobe-chat-agent-repo 
+        cd /workspace/lobe-chat-plugin-repo 
         rm -rf public/      
         BUILD_TYPE=public bun run build
 
@@ -62,7 +62,7 @@ steps:
       '--tag', '${_IMAGE_PUBLIC}:${SHORT_SHA}',
       '.'
     ]
-    dir: "lobe-chat-agent-repo"
+    dir: "lobe-chat-plugin-repo"
 
   # Step 7: Push public Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
