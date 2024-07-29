@@ -14,7 +14,7 @@ steps:
   - name: 'alpine'
     id: Substitute
     entrypoint: "/bin/sh"
-    args: ['-c', './helm/replace_placeholders.sh']
+    args: ['-c', './helm/replace_placeholders.sh --mode full']
     env:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
@@ -70,7 +70,7 @@ steps:
   - name: 'alpine'
     id: SubstitutePublic
     entrypoint: "/bin/sh"
-    args: ['-c', './helm/replace_placeholders.sh']
+    args: ['-c', './helm/replace_placeholders.sh --mode partial']
     env:
       - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME_PUBLIC}'
       - '_GATEWAY_HOSTNAME=${_GATEWAY_HOSTNAME_PUBLIC}'

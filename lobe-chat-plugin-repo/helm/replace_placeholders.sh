@@ -78,6 +78,10 @@ while [ $# -gt 0 ]; do
       _INGRESS_SCHEMA=$2
       shift 2
       ;;
+    --mode)
+      MODE=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -85,24 +89,36 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Ensure all required variables are set
-: "${_IMAGE:?Missing --image argument}"
-: "${SHORT_SHA:?Missing --sha argument}"
-: "${_INGRESS_CLASS_NAME:?Missing --ingress-class-name argument}"
-: "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
-: "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
-: "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
-: "${_GATEWAY_HOSTNAME:?Missing --gateway-hostname argument}"
-: "${_GATEWAY_SCHEMA:?Missing --gateway-schema argument}"
-: "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
+# Ensure all required variables are set based on the mode
+if [ "$MODE" = "full" ]; then
+  : "${_IMAGE:?Missing --image argument}"
+  : "${SHORT_SHA:?Missing --sha argument}"
+  : "${_INGRESS_CLASS_NAME:?Missing --ingress-class-name argument}"
+  : "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
+  : "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
+  : "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
+  : "${_GATEWAY_HOSTNAME:?Missing --gateway-hostname argument}"
+  : "${_GATEWAY_SCHEMA:?Missing --gateway-schema argument}"
+  : "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
+elif [ "$MODE" = "partial" ]; then
+  : "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
+  : "${_GATEWAY_HOSTNAME:?Missing --gateway-hostname argument}"
+  : "${_GATEWAY_SCHEMA:?Missing --gateway-schema argument}"
+  : "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
+else
+  echo "Unknown or missing mode. Use --mode full or --mode partial."
+  exit 1
+fi
 
 # Replace placeholders in the values.yaml file
-replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
-replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
-replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_CLASS_NAME}" "$_INGRESS_CLASS_NAME"
-replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
-replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
-replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
+if [ "$MODE" = "full" ]; then
+  replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
+  replace_placeholder "$VALUES_YAML_PATH" "\${SHORT_SHA}" "$SHORT_SHA"
+  replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_CLASS_NAME}" "$_INGRESS_CLASS_NAME"
+  replace_placeholder "$VALUES_YAML_PATH" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+  replace_placeholder "$VALUES_YAML_PATH" "\${_CLUSTER_ISSUER}" "$_CLUSTER_ISSUER"
+  replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOSTNAME"
+fi
 
 # Replace placeholders in the JSON files
 for json_file in $PLUGIN_JSON_PATH; do

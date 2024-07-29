@@ -12,7 +12,7 @@ TEST_LOBECHAT_HOSTNAME="lobechat.example.com"
 TEST_GATEWY_HOSTNAME="gateway.example.com"
 
 # Run the placeholder replacement script in testing mode
-./helm/replace_placeholders.sh --test \
+./helm/replace_placeholders.sh --test --mode full \
   --image "$TEST_IMAGE" \
   --sha "$TEST_SHA" \
   --ingress-class-name "$TEST_INGRESS_CLASS_NAME" \
