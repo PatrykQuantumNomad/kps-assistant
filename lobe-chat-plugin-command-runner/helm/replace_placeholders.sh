@@ -93,6 +93,14 @@ while [ $# -gt 0 ]; do
       _LOBE_CHAT_SECRET=$2
       shift 2
       ;;
+    --ingress-schema)
+      _INGRESS_SCHEMA=$2
+      shift 2
+      ;;
+    --mode)
+      MODE=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -100,20 +108,29 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Ensure all required variables are set
-: "${_IMAGE:?Missing --image argument}"
-: "${SHORT_SHA:?Missing --sha argument}"
-: "${_INGRESS_CLASS_NAME:?Missing --ingress-class-name argument}"
-: "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
-: "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
-: "${_COMMAND_RUNNER_HOSTNAME:?Missing --command-runner-hostname argument}"
-: "${_MSSQL_COMMAND_RUNNER_HOSTNAME:?Missing --mssql-command-runner-hostname argument}"
-: "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
-: "${_PROM_LABEL_KEY:?Missing --prom-label-key argument}"
-: "${_PROM_LABEL_VALUE:?Missing --prom-label-value argument}"
-: "${_KEYCLOAK_DOMAIN:?Missing --keycloak-domain argument}"
-: "${_KEYCLOAK_OPS_REALM:?Missing --keycloak-ops-realm argument}"
-: "${_LOBE_CHAT_SECRET:?Missing --lobe-chat-secret argument}"
+# Ensure all required variables are set based on the mode
+if [ "$MODE" = "full" ]; then
+  : "${_IMAGE:?Missing --image argument}"
+  : "${SHORT_SHA:?Missing --sha argument}"
+  : "${_INGRESS_CLASS_NAME:?Missing --ingress-class-name argument}"
+  : "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
+  : "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
+  : "${_COMMAND_RUNNER_HOSTNAME:?Missing --command-runner-hostname argument}"
+  : "${_MSSQL_COMMAND_RUNNER_HOSTNAME:?Missing --mssql-command-runner-hostname argument}"
+  : "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
+  : "${_PROM_LABEL_KEY:?Missing --prom-label-key argument}"
+  : "${_PROM_LABEL_VALUE:?Missing --prom-label-value argument}"
+  : "${_KEYCLOAK_DOMAIN:?Missing --keycloak-domain argument}"
+  : "${_KEYCLOAK_OPS_REALM:?Missing --keycloak-ops-realm argument}"
+  : "${_LOBE_CHAT_SECRET:?Missing --lobe-chat-secret argument}"
+  : "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
+elif [ "$MODE" = "partial" ]; then
+  : "${_INGRESS_HOSTNAME:?Missing --ingress-hostname argument}"
+  : "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
+else
+  echo "Unknown or missing mode. Use --mode full or --mode partial."
+  exit 1
+fi
 
 # Replace placeholders in the values.yaml file
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
@@ -133,6 +150,7 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_LOBE_CHAT_SECRET}" "$_LOBE_CHAT_SEC
 # Replace placeholders in each manifest.json file
 for file in "$MANIFEST_JSON_DIR"/*.json; do
   replace_placeholder "$file" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+  replace_placeholder "$file" "\${_INGRESS_SCHEMA}" "$_INGRESS_SCHEMA"
 done
 
 # Clean up temporary files after testing
