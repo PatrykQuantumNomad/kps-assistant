@@ -7,6 +7,7 @@ steps:
       - -c
       - |
         cp src/*.json src_backup/
+    dir: "lobe-chat-plugin-repo"
 
   # Step 1: Perform substitutions in values.yaml
   - name: 'alpine'
@@ -62,6 +63,7 @@ steps:
       - -c
       - |
         cp src_backup/*.json src/
+    dir: "lobe-chat-plugin-repo"
 
   # Step 6: Perform substitutions in the restored JSON files
   - name: 'alpine'
