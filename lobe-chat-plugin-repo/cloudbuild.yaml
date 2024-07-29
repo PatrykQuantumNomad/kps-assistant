@@ -6,6 +6,7 @@ steps:
     args: 
       - -c
       - |
+        mkdir -p src_backup/
         cp src/*.json src_backup/
     dir: "lobe-chat-plugin-repo"
 
