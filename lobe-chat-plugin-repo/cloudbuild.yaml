@@ -1,4 +1,13 @@
 steps:
+  # Step 0: Copy src JSON files to a backup location
+  - name: 'alpine'
+    id: CopySrcJson
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cp src/*.json src_backup/
+
   # Step 1: Perform substitutions in values.yaml
   - name: 'alpine'
     id: Substitute
@@ -12,6 +21,8 @@ steps:
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_LOBECHAT_HOSTNAME=${_LOBECHAT_HOSTNAME}'
       - '_GATEWAY_HOSTNAME=${_GATEWAY_HOSTNAME}'
+      - '_GATEWAY_SCHEMA=https'
+      - '_INGRESS_SCHEMA=https'
     dir: "lobe-chat-plugin-repo"
 
   # Step 2: Install dependencies using bun and execute private build
@@ -43,7 +54,28 @@ steps:
       '${_IMAGE}:${SHORT_SHA}'
     ]
 
-  # Step 5: Bun public build
+  # Step 5: Copy the JSON files from the backup to the src directory
+  - name: 'alpine'
+    id: RestoreSrcJson
+    entrypoint: "/bin/sh"
+    args: 
+      - -c
+      - |
+        cp src_backup/*.json src/
+
+  # Step 6: Perform substitutions in the restored JSON files
+  - name: 'alpine'
+    id: SubstitutePublic
+    entrypoint: "/bin/sh"
+    args: ['-c', './helm/replace_placeholders.sh']
+    env:
+      - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME_PUBLIC}'
+      - '_GATEWAY_HOSTNAME=${_GATEWAY_HOSTNAME_PUBLIC}'
+      - '_GATEWAY_SCHEMA=http'
+      - '_INGRESS_SCHEMA=http'
+    dir: "lobe-chat-plugin-repo"
+
+  # Step 7: Bun public build
   - name: 'imbios/bun-node:1.1.13-18-debian'
     id: BunPublicBuild
     entrypoint: "/bin/sh"
@@ -54,7 +86,7 @@ steps:
         rm -rf public/      
         BUILD_TYPE=public bun run build
 
-  # Step 6: Build public Docker image
+  # Step 8: Build public Docker image
   - name: 'gcr.io/cloud-builders/docker'
     id: BuildPublic
     args: [
@@ -64,7 +96,7 @@ steps:
     ]
     dir: "lobe-chat-plugin-repo"
 
-  # Step 7: Push public Docker image to Google Container Registry
+  # Step 9: Push public Docker image to Google Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: PushPublic
     args: [
@@ -72,7 +104,7 @@ steps:
       '${_IMAGE_PUBLIC}:${SHORT_SHA}'
     ]
 
-  # Step 8: Install helm chart into GKE
+  # Step 10: Install helm chart into GKE
   - name: '${_HELM_BUILDER_IMAGE}'
     id: Helm
     args: ['upgrade', '--install', 'lobechat-plugin-repo',
@@ -96,6 +128,8 @@ substitutions:
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.10
+  _INGRESS_HOSTNAME_PUBLIC: kubert-plugin.lan
+  _GATEWAY_HOSTNAME_PUBLIC: kubert-plugin-gateway.lan
 images:
     - "${_IMAGE}:${SHORT_SHA}"    
     - "${_IMAGE_PUBLIC}:${SHORT_SHA}"

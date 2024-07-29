@@ -19,4 +19,6 @@ TEST_GATEWY_HOSTNAME="gateway.example.com"
   --ingress-hostname "$TEST_INGRESS_HOSTNAME" \
   --cluster-issuer "$TEST_CLUSTER_ISSUER" \
   --lobechat-hostname "$TEST_LOBECHAT_HOSTNAME" \
-  --gateway-hostname "$TEST_GATEWY_HOSTNAME"
+  --gateway-hostname "$TEST_GATEWY_HOSTNAME" \
+  --gateway-schema "http" \
+  --ingress-schema "http"

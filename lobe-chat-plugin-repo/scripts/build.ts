@@ -45,7 +45,6 @@ const build = async () => {
 
   for (const file of plugins) {
     if (file.isFile()) {
-     
       if (publicBuild && !isPublicPlugin(file.name)) continue;
 
       const data = readJSON(resolve(pluginsDir, file.name));

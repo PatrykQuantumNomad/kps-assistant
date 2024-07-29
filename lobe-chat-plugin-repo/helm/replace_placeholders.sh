@@ -69,7 +69,15 @@ while [ $# -gt 0 ]; do
     --gateway-hostname)
       _GATEWAY_HOSTNAME=$2
       shift 2
-      ;;      
+      ;;
+    --gateway-schema)
+      _GATEWAY_SCHEMA=$2
+      shift 2
+      ;;
+    --ingress-schema)
+      _INGRESS_SCHEMA=$2
+      shift 2
+      ;;
     *)
       echo "Unknown argument: $1"
       exit 1
@@ -85,6 +93,8 @@ done
 : "${_CLUSTER_ISSUER:?Missing --cluster-issuer argument}"
 : "${_LOBECHAT_HOSTNAME:?Missing --lobechat-hostname argument}"
 : "${_GATEWAY_HOSTNAME:?Missing --gateway-hostname argument}"
+: "${_GATEWAY_SCHEMA:?Missing --gateway-schema argument}"
+: "${_INGRESS_SCHEMA:?Missing --ingress-schema argument}"
 
 # Replace placeholders in the values.yaml file
 replace_placeholder "$VALUES_YAML_PATH" "\${_IMAGE}" "$_IMAGE"
@@ -98,6 +108,8 @@ replace_placeholder "$VALUES_YAML_PATH" "\${_LOBECHAT_HOSTNAME}" "$_LOBECHAT_HOS
 for json_file in $PLUGIN_JSON_PATH; do
   replace_placeholder "$json_file" "\${_GATEWAY_HOSTNAME}" "$_GATEWAY_HOSTNAME"
   replace_placeholder "$json_file" "\${_INGRESS_HOSTNAME}" "$_INGRESS_HOSTNAME"
+  replace_placeholder "$json_file" "\${_GATEWAY_SCHEMA}" "$_GATEWAY_SCHEMA"
+  replace_placeholder "$json_file" "\${_INGRESS_SCHEMA}" "$_INGRESS_SCHEMA"
 done
 
 # Clean up temporary files after testing
