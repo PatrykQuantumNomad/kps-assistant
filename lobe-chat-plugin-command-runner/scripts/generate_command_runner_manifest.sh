@@ -115,6 +115,8 @@ generate_manifest() {
     # Construct the final manifest
     manifest=$(echo "$base_manifest" | jq --argjson api "$api_array" '.api = $api')
 
-    # Write the manifest to the public folder
-    echo "$manifest" > public/manifest.json
+    # Write the manifest
+    echo "$manifest"
 }
+
+generate_manifest $1

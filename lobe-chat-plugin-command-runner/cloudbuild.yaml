@@ -7,7 +7,7 @@ steps:
           - "-c"
           - |
               apk add --no-cache jq
-              ./scripts/generate_command_runner_manifest.sh 'executeKubectl executePopeye executeCost executeHelm'
+              ./scripts/generate_command_runner_manifest.sh 'executeKubectl executePopeye executeCost executeHelm' > public/manifest.json
       dir: "lobe-chat-plugin-command-runner/"
 
     # Step 1: Perform substitutions in values.yaml
@@ -62,7 +62,7 @@ steps:
           - |
               apk add --no-cache jq
               rm public/manifest.json
-              ./scripts/generate_command_runner_manifest.sh 'executeKubectl'
+              ./scripts/generate_command_runner_manifest.sh 'executeKubectl' > public/manifest.json
       dir: "lobe-chat-plugin-command-runner/"
 
     # Step 4: Perform substitutions
