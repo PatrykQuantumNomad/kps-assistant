@@ -55,7 +55,7 @@ steps:
 
     # Step 4: Generate the public manifest.json
     - name: "alpine"
-      id: GenerateManifest
+      id: GenerateManifestPublic
       entrypoint: "sh"
       args:
           - "-c"
