@@ -223,16 +223,16 @@ COMMANDS: Dict[str, Dict[str, Dict[str, Any]]] = {
         },
         "run": {
             "regex": r"^kubectl run\b",
-            "yaml_supported": False,
-            "roles": [],
-            "allowed": False,
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
             "description": "Run a particular image on the cluster",
         },
         "set": {
             "regex": r"^kubectl set\b",
             "yaml_supported": False,
-            "roles": [],
-            "allowed": False,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
             "description": "Set specific features on objects",
         },
         "edit": {
@@ -245,8 +245,8 @@ COMMANDS: Dict[str, Dict[str, Dict[str, Any]]] = {
         "rollout": {
             "regex": r"^kubectl rollout\b",
             "yaml_supported": False,
-            "roles": [],
-            "allowed": False,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
             "description": "Manage the rollout of a resource",
         },
         "cp": {
@@ -272,9 +272,9 @@ COMMANDS: Dict[str, Dict[str, Dict[str, Any]]] = {
         },
         "apply": {
             "regex": r"^kubectl apply\b",
-            "yaml_supported": False,
-            "roles": [],
-            "allowed": False,
+            "yaml_supported": True,
+            "roles": ["kubert-assistant-kubectl-admin"],
+            "allowed": True,
             "description": "Apply a configuration to a resource by file name or stdin",
         },
         "wait": {
