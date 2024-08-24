@@ -16,6 +16,7 @@ from typing import Any, List, Tuple, Union
 
 import matplotlib.pyplot as plt
 import pandas as pd
+import seaborn as sns
 from sqlalchemy import bindparam, text
 from sqlalchemy.engine.row import Row
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
@@ -419,6 +420,7 @@ class SQLService:
             # Execute the SQL and fetch results
             result: Any = db.execute(text(sql_message))
             rows: List[Any] = result.fetchall()
+            AppLogger.debug(f"Number of rows fetched: {len(rows)}")
             column_names: List[str] = list(result.keys())
 
             # Ensure we have exactly two columns for scatter plot
@@ -431,10 +433,22 @@ class SQLService:
             df = pd.DataFrame(rows, columns=column_names)
 
             # Create a scatter plot
-            plt.scatter(df[column_names[0]], df[column_names[1]])
+            plt.figure(figsize=(12, 8))
+
+            sns.scatterplot(
+                data=df,
+                x=column_names[0],
+                y=column_names[1],
+                hue=column_names[1],
+                palette="viridis",
+                size=column_names[1],
+            )
+
             plt.xlabel(column_names[0])
             plt.ylabel(column_names[1])
-            plt.title(f"Scatter plot of {column_names[0]} vs {column_names[1]}")
+            plt.title(f"Scatter Plot of {column_names[0]} vs {column_names[1]}")
+            plt.xticks(rotation=45, ha="right")
+            plt.tight_layout()
             plt.grid(True)
             plt.savefig(file_path, dpi=300)
 
